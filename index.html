@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CCF Dgroup Registry</title>
+<style>
+:root{--ind:#00416A;--ind2:#0a5a8f;--pmk:#FF7518;--bg:#f3f5f9;--card:#fff;--line:#d9dee7;--txt:#1d2733;--mut:#677385;--red:#c0392b;--grn:#1e8e5a}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:15px}
+header{background:var(--ind);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+header h1{margin:0;font-size:18px;line-height:1.2}
+header small{display:block;opacity:.8;font-weight:400;font-size:12px}
+header .who{font-size:12px;text-align:right;flex:none;margin-left:auto}
+header .who button{text-shadow:none}
+header .who button{margin-top:4px}
+.tabs{display:flex;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:0;z-index:5}
+.tabs button{flex:1;min-width:max-content;border:0;background:none;padding:12px 14px;font-size:14px;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;cursor:pointer}
+.tabs button.on{color:var(--ind);border-bottom-color:var(--pmk)}
+main{max-width:1100px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h2{margin:0 0 10px;font-size:16px;color:var(--ind)}
+.card h3{margin:0 0 8px;font-size:15px;color:var(--ind)}
+label.f{display:block;font-weight:600;font-size:14px;margin:12px 0 5px}
+label.f .req{color:var(--red)}
+.hint{font-size:12px;color:var(--mut);font-weight:400}
+input[type=text],input[type=email],input[type=tel],input[type=number],input[type=time],input[type=datetime-local],input[type=password],select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:15px;background:#fff;font-family:inherit}
+input:focus,select:focus{outline:2px solid var(--ind2);border-color:transparent}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:4px 10px}
+.opt{display:flex;align-items:center;gap:8px;padding:7px 4px;font-size:14px;cursor:pointer}
+.opt input[type=radio],.opt input[type=checkbox]{width:18px;height:18px;accent-color:var(--ind)}
+.opt .other{flex:1;padding:6px 8px;border:0;border-bottom:1px solid var(--line);border-radius:0;font-size:14px;min-width:80px}
+.btn{border:0;border-radius:8px;padding:10px 14px;font-size:14px;font-weight:600;cursor:pointer;background:var(--ind);color:#fff}
+.btn.pmk{background:var(--pmk)}
+.btn.ghost{background:#eef1f6;color:var(--ind)}
+.btn.red{background:#fdecea;color:var(--red)}
+.btn.sm{padding:6px 10px;font-size:13px}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>.grow{flex:1;min-width:160px}
+.errs{background:#fdecea;color:var(--red);border-radius:8px;padding:0;font-size:14px}
+.errs:not(:empty){padding:10px 14px;margin-bottom:10px}
+.kid{display:flex;gap:6px;margin-bottom:6px}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:20px;background:#eef1f6;color:var(--ind);margin:2px 2px 0 0;vertical-align:middle}
+.badge.dl{background:var(--pmk);color:#fff}
+.badge.tim{background:#16a085;color:#fff}
+.badge.mem{background:#2e86de;color:#fff}
+.bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px}
+.bar .lb{width:120px;flex:none}
+.bar .tr{flex:1;background:#eef1f6;border-radius:6px;height:22px;overflow:hidden}
+.bar .fl{height:100%;border-radius:6px}
+.bar .v{width:70px;text-align:right;font-weight:700}
+table.rep{width:100%;border-collapse:collapse;font-size:13px}
+table.rep th,table.rep td{padding:7px 6px;border-bottom:1px solid #eef1f6;text-align:center}
+table.rep th:first-child,table.rep td:first-child{text-align:left}
+table.rep th{background:#f6f8fb;color:var(--ind)}
+.tw{overflow-x:auto}
+.pcard.virt{border-style:dashed;background:#fbfcfe}
+.badge.gen{background:var(--ind);color:#fff}
+.lcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.lcard .nm{font-weight:700;font-size:16px;color:var(--ind);cursor:pointer}
+.lcard .meta{font-size:13px;color:var(--mut);margin-top:4px;line-height:1.5}
+.lcard .acts{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+.stat b{display:block;font-size:22px;color:var(--ind)}
+.stat span{font-size:12px;color:var(--mut)}
+/* Outline tree */
+ul.outline,ul.outline ul{list-style:none;margin:0;padding:0}
+ul.outline ul{margin-left:18px;padding-left:14px;border-left:2px dashed #c3cad6}
+.onode{display:flex;align-items:flex-start;gap:6px;margin:8px 0}
+.tog{width:26px;height:26px;flex:0 0 26px;border-radius:50%;border:1px solid var(--line);background:#fff;font-weight:700;color:var(--ind);cursor:pointer;margin-top:8px}
+.tog.sp{visibility:hidden}
+.pcard{background:#fff;border:1px solid var(--line);border-left:5px solid var(--g,var(--ind));border-radius:10px;padding:9px 12px;cursor:pointer;flex:1;max-width:520px}
+.pcard .gl{font-size:11px;font-weight:700;color:var(--g,var(--ind));text-transform:uppercase;letter-spacing:.4px}
+.pcard .ln{font-size:14px;margin-top:2px}
+.pcard .ln b{font-weight:600}
+.pcard .sub{font-size:12px;color:var(--mut);margin-top:4px}
+.pcard.hit{box-shadow:0 0 0 3px #ffd54a}
+.g0{--g:#00416A}.g1{--g:#FF7518}.g2{--g:#16a085}.g3{--g:#8e44ad}.g4{--g:#2e86de}.g5{--g:#c0392b}.g6{--g:#7f8c8d}
+/* Chart tree */
+.chartwrap{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+.tree{display:inline-block;min-width:100%}
+.tree ul{padding-top:20px;position:relative;display:flex;justify-content:center;margin:0;padding-left:0}
+.tree li{list-style:none;position:relative;padding:20px 6px 0;text-align:center;display:flex;flex-direction:column;align-items:center}
+.tree li::before,.tree li::after{content:'';position:absolute;top:0;right:50%;border-top:2px solid #b8c1cf;width:50%;height:20px}
+.tree li::after{right:auto;left:50%;border-left:2px solid #b8c1cf}
+.tree li:only-child::after,.tree li:only-child::before{display:none}
+.tree li:only-child{padding-top:0}
+.tree li:first-child::before,.tree li:last-child::after{border:0 none}
+.tree li:last-child::before{border-right:2px solid #b8c1cf;border-radius:0 6px 0 0}
+.tree li:first-child::after{border-radius:6px 0 0 0}
+.tree ul ul::before{content:'';position:absolute;top:0;left:50%;border-left:2px solid #b8c1cf;width:0;height:20px}
+.tree>ul{padding-top:0}
+.tree .pcard{width:190px;max-width:none;text-align:left;flex:none}
+.tree .tog{margin:4px 0 0}
+/* Maintenance */
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.subtabs button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 14px;font-weight:600;color:var(--mut);cursor:pointer}
+.subtabs button.on{background:var(--ind);color:#fff;border-color:var(--ind)}
+.citem{display:flex;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid #eef1f6}
+.citem .t{flex:1;font-size:14px}
+.citem .u{font-size:11px;color:var(--mut)}
+.ib{border:1px solid var(--line);background:#fff;border-radius:6px;width:30px;height:30px;cursor:pointer;font-size:13px}
+.ib:disabled{opacity:.3}
+.sw{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);margin:4px 0 8px}
+table.log{width:100%;border-collapse:collapse;font-size:12px}
+table.log td{padding:5px;border-bottom:1px solid #eef1f6;vertical-align:top}
+/* Modal + toast */
+#modal{position:fixed;inset:0;background:rgba(10,25,40,.5);display:none;align-items:flex-end;justify-content:center;z-index:20}
+#modal.on{display:flex}
+#modal .box{background:#fff;width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px}
+@media(min-width:640px){#modal{align-items:center}#modal .box{border-radius:16px}}
+.dlist{display:grid;grid-template-columns:140px 1fr;gap:6px 10px;font-size:14px}
+.dlist dt{color:var(--mut)}
+.dlist dd{margin:0;font-weight:500;word-break:break-word}
+#hubbar{background:#eaf1f7;font-size:13px;padding:6px 14px;display:flex;align-items:center;gap:8px;justify-content:center}
+#hubbar:empty{display:none}
+#hubbar select{width:auto;padding:5px 8px;font-size:13px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:30}
+#toast.on{opacity:1}
+.empty{text-align:center;color:var(--mut);padding:30px 10px}
+.login{max-width:380px;margin:30px auto}
+@media print{header,.tabs,.noprint{display:none!important}main{padding:0;max-width:none}.chartwrap{overflow:visible;border:0}body{background:#fff}}
+</style>
+</head>
+<body>
+<header>
+  <a id="homeBtn" class="btn sm" href="/" style="background:rgba(255,255,255,.15);text-decoration:none;flex:none" title="Back to Main Menu">⌂ Home</a>
+  <h1 style="flex:1;min-width:0"><span id="appTitle">CCF Dgroup Registry</span><small id="appSub">Dgroup Upline &amp; Downline Family Tree</small><small id="appTag" style="display:none;opacity:1;font-style:italic;margin-top:4px"></small></h1>
+  <div class="who" id="who"></div>
+</header>
+<nav class="tabs" id="tabs">
+  <button data-tab="register">Register</button>
+  <button data-tab="leaders">Members</button>
+  <button data-tab="dash">Dashboard</button>
+  <button data-tab="tree">Family Tree</button>
+  <button data-tab="att">Attendance</button>
+  <button data-tab="maint">Maintenance</button>
+</nav>
+<div id="hubbar" class="noprint"></div>
+<main id="app"></main>
+<div id="modal"><div class="box" id="mbox"></div></div>
+<div id="toast"></div>
+
+<script>
+/* ===== FIREBASE SETTINGS — paste the same values as DG Menu (Firebase console → Project settings → Your apps) =====
+   Leave apiKey empty to run in LOCAL mode (data stays on this device only). */
+window.FIREBASE_CONFIG = {
+  apiKey: "AIzaSyArOFmWrOjq4fdsVra25LZKPupUYdl8DlA",
+  authDomain: "ccf-dgroup-schedule.firebaseapp.com",
+  projectId: "ccf-dgroup-schedule",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: ""
+};
+</script>
+<script type="module">
+const C=window.FIREBASE_CONFIG;
+if(C&&C.apiKey){
+  try{
+    const B='https://www.gstatic.com/firebasejs/10.12.2/';
+    const [app,fs,au]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-firestore.js'),import(B+'firebase-auth.js')]);
+    const a=app.initializeApp(C);
+    window.FB=Object.assign({},fs,au,{db:fs.getFirestore(a),auth:au.getAuth(a)});
+  }catch(e){ window.FB_ERR=e; }
+  window.FB_READY=true; window.dispatchEvent(new Event('fb-ready'));
+}
+</script>
+<script>
+/* ================= DATA ================= */
+const KEY = 'ccf_dleaders_registry_v1';
+const LISTS = {
+  hub:         {label:'Hub (Satellite)',  field:'hub', superOnly:true},
+  memberStatus:{label:'Dgroup Member Status', field:'memberStatus'},
+  ministry:    {label:'Ministry',         field:'ministry', multi:true},
+  dgroupType:  {label:'Dgroup Type',      field:'dgroupType'},
+  meetingSetup:{label:'Meeting Setup',    field:'meetingSetup'},
+  schedule:    {label:'Dgroup Schedule',  field:'schedule', multi:true},
+  civilStatus: {label:'Civil Status',     field:'status'}
+};
+const HUBS0=['CCF Baguio','CCF La Trinidad','CCF La Union'];
+function defaults(){
+  return {
+    choices:{
+      hub:         {items:HUBS0.slice(), allowOther:false},
+      memberStatus:{items:['Dgroup Leader','Dgroup Timothy','Dgroup Member'], allowOther:false},
+      meetingType: {items:['DLeaders Meeting','Timothy Training','Leaders Huddle'], allowOther:false},
+      ministry:    {items:['HOST','WELCOME','LIVEPROD','EXALT','PCD','ACROSS'], allowOther:false},
+      dgroupType:  {items:['COUPLES','MIXED GENTLEMEN','MIXED LADIES','SINGLES MEN','SINGLES WOMEN'], allowOther:true},
+      meetingSetup:{items:['Face to face','Online','Hybrid'], allowOther:true},
+      schedule:    {items:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday','Flexible','Every 1st wk','Every 2nd','Every 3rd','Every 4th','Every 5th'], allowOther:true},
+      civilStatus: {items:['SINGLE','MARRIED','SINGLE PARENT','WIDOWED'], allowOther:false}
+    },
+    leaders: sampleLeaders(),
+    admins:[{id:'a1',name:'Super User',username:'admin',pin:'1234',super:true,hub:''}],
+    log:[]
+  };
+}
+function sampleLeaders(){
+  const t=Date.now(), base={hub:'CCF Baguio',ministry:[],spouseMinistry:[],memberStatus:'Dgroup Leader',contact:'',messenger:'',meetingSetup:'Face to face',schedule:['Saturday'],time:'18:00',timeFlexible:false,downlineCount:'0',createdAt:t,updatedAt:t,sample:true};
+  return [
+    {...base,id:'s1',email:'timothy@example.com',name:'Timothy Mandapat',status:'MARRIED',spouse:'Bernadette Mandapat',spouseLeader:true,children:[],dgroupName:'Mandapat Couples',dgroupType:'COUPLES',uplineId:null,uplineUnder:'L'},
+    {...base,id:'s2',email:'emmanuel@example.com',name:'Emmanuel Pedro',status:'MARRIED',spouse:'Jennifer Pedro',spouseLeader:true,children:['Jenuelle Emifers Pedro'],dgroupName:'Pedro Couples',dgroupType:'COUPLES',uplineId:'s1',uplineUnder:'L'},
+    {...base,id:'s3',email:'dember@example.com',name:'Dember Canotab',status:'MARRIED',spouse:'Jane Muriel Canotab',spouseLeader:true,children:[],dgroupName:'Canotab Couples',dgroupType:'COUPLES',uplineId:'s2',uplineUnder:'L'},
+    {...base,id:'s4',email:'janedoe@example.com',name:'Jane Doe',status:'SINGLE',spouse:'',spouseLeader:false,children:[],dgroupName:'Jane Doe Singles',dgroupType:'SINGLES WOMEN',uplineId:'s3',uplineUnder:'S'}
+  ];
+}
+function load(){
+  try{ const d=JSON.parse(localStorage.getItem(KEY)); if(d && d.choices && d.leaders) return migrate(d); }catch(e){}
+  return migrate(defaults());
+}
+function migrate(d){
+  if(!d.choices.memberStatus) d.choices={memberStatus:{items:['Dgroup Leader','Dgroup Timothy','Dgroup Member'],allowOther:false},...d.choices};
+  if(!d.choices.meetingType) d.choices.meetingType={items:['DLeaders Meeting','Timothy Training','Leaders Huddle'],allowOther:false};
+  if(!d.att) d.att={sessions:[]};
+  if(!d.att.meetings) d.att.meetings=[];
+  if(!d.settings) d.settings={homeUrl:'/'};
+  if(!d.choices.network) d.choices.network={items:['ELEVATE','B1G','PMA'],allowOther:false};
+  if(!d.choices.networkStatus) d.choices.networkStatus={items:['Plugged In','New Member'],allowOther:false};
+  d.leaders.forEach(l=>{ if(!l.statusHistory) l.statusHistory=[{t:l.createdAt||Date.now(),status:l.memberStatus||(l.dgroupName?'Dgroup Leader':'Dgroup Member')}]; });
+  if(!d.choices.ministry) d.choices.ministry={items:['HOST','WELCOME','LIVEPROD','EXALT','PCD','ACROSS'],allowOther:false};
+  d.leaders.forEach(l=>{ if(!Array.isArray(l.ministry)) l.ministry=l.ministry?[l.ministry]:[];
+  });
+  d.leaders.forEach(l=>{ if(!l.memberStatus) l.memberStatus=l.dgroupName?'Dgroup Leader':'Dgroup Member'; });
+  if(!d.choices.hub) d.choices.hub={items:HUBS0.slice(),allowOther:false};
+  const h0=d.choices.hub.items[0]||'CCF Baguio';
+  d.leaders.forEach(l=>{ if(!l.hub) l.hub=h0; if(!Array.isArray(l.spouseMinistry)) l.spouseMinistry=[]; });
+  d.admins.forEach(a=>{ if(a.hub===undefined) a.hub=''; });
+  return d;
+}
+let S = load();
+
+let me = null;
+if(!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey)) try{ const m=JSON.parse(sessionStorage.getItem(KEY+'_me')||'null'); if(m) me=S.admins.find(a=>a.id===m)||null; }catch(e){}
+
+const state={attSub:'list',dg:null,dq:'',dtF:'',rNet:'',rFrom:'',rTo:'',rPreset:'',rType:'',rRole:'',rSort:'name',dashRoot:'',tab:'register', sub:'lists', q:'', typeF:'', form:null, treeRoot:'', treeMode:'outline', treeQ:'', collapsed:new Set(), done:false};
+
+/* ================= FIREBASE (shared with DG Menu) =================
+   Collections: rgMembers, rgMeetings, rgUsers/{email}, rgLogs, rgSettings/{choices|app|super}, rgBanners/{hub or *}
+   If FIREBASE_CONFIG.apiKey is empty the app runs in LOCAL mode (this device only). */
+const FB_MODE = !!(window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey);
+const SYNC = {members:{}, meetings:{}, choices:'', app:'', banners:{}, logs:new Set()};
+const plain = o => JSON.parse(JSON.stringify(o));
+function save(){
+  if(!FB_MODE){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast('Could not save: '+e.message); } return Promise.resolve(); }
+  return fbSync();
+}
+function fbSync(){
+  const F=window.FB; if(!F) return Promise.resolve();
+  const ops=[], undo=[];
+  const put=(path,id,data,mark)=>{ ops.push(['set',F.doc(F.db,path,id),data]); undo.push(mark); };
+  const del=(path,id,mark)=>{ ops.push(['del',F.doc(F.db,path,id)]); undo.push(mark); };
+  // members
+  const cur=new Set();
+  S.leaders.forEach(l=>{ cur.add(l.id); const j=JSON.stringify(l); if(SYNC.members[l.id]!==j){ const old=SYNC.members[l.id]; SYNC.members[l.id]=j; put('rgMembers',l.id,plain(l),()=>{ if(old===undefined) delete SYNC.members[l.id]; else SYNC.members[l.id]=old; }); } });
+  if(me) Object.keys(SYNC.members).forEach(id=>{ if(!cur.has(id)){ const old=SYNC.members[id]; delete SYNC.members[id]; del('rgMembers',id,()=>{ SYNC.members[id]=old; }); } });
+  if(me){
+    // meetings (carry the Dgroup's hub so hub administrators can read them)
+    const curM=new Set();
+    S.att.meetings.forEach(m=>{ curM.add(m.id); m.hub=m.hub||(byId(m.dgId)||{}).hub||''; const j=JSON.stringify(m); if(SYNC.meetings[m.id]!==j){ const old=SYNC.meetings[m.id]; SYNC.meetings[m.id]=j; put('rgMeetings',m.id,plain(m),()=>{ SYNC.meetings[m.id]=old; }); } });
+    Object.keys(SYNC.meetings).forEach(id=>{ if(!curM.has(id)){ const old=SYNC.meetings[id]; delete SYNC.meetings[id]; del('rgMeetings',id,()=>{ SYNC.meetings[id]=old; }); } });
+    // choice lists (any administrator)
+    const cj=JSON.stringify(S.choices); if(cj!==SYNC.choices){ const old=SYNC.choices; SYNC.choices=cj; put('rgSettings','choices',{choices:plain(S.choices)},()=>{ SYNC.choices=old; }); }
+    // app settings: theme, title, home link (Super Admin)
+    if(me.super){ const st=settingsGet(), a={theme:st.theme,title:st.title,subtitle:st.subtitle,homeUrl:st.homeUrl||'/'}, aj=JSON.stringify(a); if(aj!==SYNC.app){ const old=SYNC.app; SYNC.app=aj; put('rgSettings','app',a,()=>{ SYNC.app=old; }); } }
+    // banners: Super Admin any, hub administrator only their hub
+    const bn=settingsGet().banners;
+    Object.keys(bn).forEach(k=>{ if(!(me.super||k===me.hub||(!me.hub&&k==='*'))) return; const j=JSON.stringify(bn[k]); if(SYNC.banners[k]!==j){ const old=SYNC.banners[k]; SYNC.banners[k]=j; put('rgBanners',k,plain(bn[k]),()=>{ SYNC.banners[k]=old; }); } });
+    Object.keys(SYNC.banners).forEach(k=>{ if(!bn[k]&&(me.super||k===me.hub)){ const old=SYNC.banners[k]; delete SYNC.banners[k]; del('rgBanners',k,()=>{ SYNC.banners[k]=old; }); } });
+    // new log entries
+    S.log.forEach(x=>{ if(!x.id){ x.id=uid(); } if(!SYNC.logs.has(x.id)){ SYNC.logs.add(x.id); put('rgLogs',x.id,plain(x),()=>{ SYNC.logs.delete(x.id); }); } });
+  }
+  if(!ops.length) return Promise.resolve();
+  const chunks=[]; for(let i=0;i<ops.length;i+=400) chunks.push([ops.slice(i,i+400),undo.slice(i,i+400)]);
+  return Promise.all(chunks.map(([c,u])=>{ const b=F.writeBatch(F.db); c.forEach(o=>o[0]==='set'?b.set(o[1],o[2]):b.delete(o[1])); return b.commit().catch(e=>{ u.forEach(f=>f()); throw e; }); }))
+    .catch(e=>{ console.error(e); toast('Not saved to the server ('+(e.code||e.message)+'). Check your internet and try again.'); throw e; });
+}
+let FB_UNSUB=[];
+function fbSafeToRender(){ return !$('#modal').classList.contains('on') && !$('#lform') && !(document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)); }
+async function fbStart(){
+  const F=window.FB;
+  if(!F){ $('#app').innerHTML='<div class="card"><h2>Cannot connect</h2><p>The app could not reach the online database. Check your internet connection and reload the page.</p></div>'; console.error(window.FB_ERR); return; }
+  S=migrate(Object.assign(defaults(),{leaders:[],admins:[],log:[]}));
+  try{
+    const [c,a,bs]=await Promise.all([F.getDoc(F.doc(F.db,'rgSettings','choices')),F.getDoc(F.doc(F.db,'rgSettings','app')),F.getDocs(F.collection(F.db,'rgBanners'))]);
+    if(c.exists()){ S.choices=Object.assign(S.choices,c.data().choices||{}); S=migrate(S); SYNC.choices=JSON.stringify(S.choices); }
+    if(a.exists()){ Object.assign(S.settings,a.data()); const st=settingsGet(); SYNC.app=JSON.stringify({theme:st.theme,title:st.title,subtitle:st.subtitle,homeUrl:st.homeUrl||'/'}); }
+    settingsGet(); bs.forEach(d=>{ S.settings.banners[d.id]=d.data(); SYNC.banners[d.id]=JSON.stringify(d.data()); });
+  }catch(e){ console.error(e); toast('Could not load settings: '+(e.code||e.message)); }
+  render();
+  F.onAuthStateChanged(F.auth, u=>{ u?fbSignedIn(u):fbSignedOut(); });
+}
+function fbSignedOut(){
+  FB_UNSUB.forEach(f=>f()); FB_UNSUB=[]; me=null; state.hubView='';
+  S.leaders=[]; S.att.meetings=[]; S.log=[]; S.admins=[]; SYNC.members={}; SYNC.meetings={}; SYNC.logs=new Set();
+  closeModal(); render();
+}
+async function fbSignedIn(u){
+  const F=window.FB, email=(u.email||'').toLowerCase();
+  try{
+    let ud=await F.getDoc(F.doc(F.db,'rgUsers',email));
+    if(!ud.exists()){
+      const sup=await F.getDoc(F.doc(F.db,'rgSettings','super'));
+      if(sup.exists()){ toast('This account is not an administrator of the registry. Ask the Super Admin to add you.'); await F.signOut(F.auth); return; }
+      await F.setDoc(F.doc(F.db,'rgUsers',email),{name:email.split('@')[0],email,role:'Super Admin',hub:'',createdAt:Date.now()});
+      await F.setDoc(F.doc(F.db,'rgSettings','super'),{email,at:Date.now()});
+      ud=await F.getDoc(F.doc(F.db,'rgUsers',email)); toast('Welcome! You are the Super Admin of this registry.');
+    }
+    const d=ud.data(); me={id:email,email,name:d.name||email,role:d.role,super:d.role==='Super Admin',hub:d.role==='Super Admin'?'':(d.hub||'')};
+    $('#app').innerHTML='<div class="empty">Loading data…</div>';
+    const scoped=col=>me.super||!me.hub?F.collection(F.db,col):F.query(F.collection(F.db,col),F.where('hub','==',me.hub));
+    const first={m:true,t:true};
+    const live=(col,key,arrSet)=>new Promise(res=>{ FB_UNSUB.push(F.onSnapshot(scoped(col),snap=>{
+      const arr=[]; SYNC[key]={}; snap.forEach(x=>{ const v=Object.assign({id:x.id},x.data()); arr.push(v); SYNC[key][x.id]=JSON.stringify(v); });
+      arrSet(arr); if(first[key]){ first[key]=false; res(); } else if(fbSafeToRender()) render(true);
+    },e=>{ console.error(e); toast('Could not load '+col+': '+(e.code||e.message)); res(); })); });
+    first.members=true; first.meetings=true;
+    await Promise.all([live('rgMembers','members',a=>{ S.leaders=a.map(l=>migrateMember(l)); }), live('rgMeetings','meetings',a=>{ S.att.meetings=a; })]);
+    // logs + administrators
+    try{ const lq=me.super||!me.hub?F.query(F.collection(F.db,'rgLogs'),F.orderBy('t','desc'),F.limit(3000)):F.query(F.collection(F.db,'rgLogs'),F.where('hub','==',me.hub));
+      const ls=await F.getDocs(lq); S.log=[]; ls.forEach(x=>{ S.log.push(Object.assign({id:x.id},x.data())); SYNC.logs.add(x.id); }); S.log.sort((a,b)=>b.t-a.t); }catch(e){ console.error(e); }
+    await fbLoadAdmins();
+    relink(); logAct('Signed in'); save().catch(()=>{});
+    render();
+  }catch(e){ console.error(e); toast('Sign-in problem: '+(e.code||e.message)); }
+}
+function migrateMember(l){ const h0=S.choices.hub.items[0]||'CCF Baguio'; if(!l.hub) l.hub=h0; ['ministry','spouseMinistry','children','schedule'].forEach(k=>{ if(!Array.isArray(l[k])) l[k]=l[k]?[l[k]]:[]; }); if(!l.statusHistory) l.statusHistory=[{t:l.createdAt||Date.now(),status:l.memberStatus}]; return l; }
+async function fbLoadAdmins(){
+  const F=window.FB;
+  try{ if(me.super){ const s=await F.getDocs(F.collection(F.db,'rgUsers')); S.admins=[]; s.forEach(x=>S.admins.push(Object.assign({id:x.id},x.data(),{super:x.data().role==='Super Admin'}))); }
+       else S.admins=[{id:me.id,email:me.email,name:me.name,role:me.role,hub:me.hub,super:false}]; }
+  catch(e){ S.admins=[{id:me.id,email:me.email,name:me.name,role:me.role,hub:me.hub,super:me.super}]; }
+  S.admins.sort(nameSort);
+}
+async function fbCreateAccount(email,password){
+  const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+encodeURIComponent(window.FIREBASE_CONFIG.apiKey),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password,returnSecureToken:false})});
+  const j=await r.json(); if(j.error){ if(j.error.message==='EMAIL_EXISTS') return 'exists'; throw new Error(j.error.message); } return 'created';
+}
+
+/* ================= HELPERS ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const byId=id=>S.leaders.find(l=>l.id===id);
+const cmpTxt=(a,b)=>String(a||'').trim().localeCompare(String(b||'').trim(),undefined,{sensitivity:'base',numeric:true});
+const nameSort=(a,b)=>cmpTxt(a.name,b.name);
+const kids=id=>S.leaders.filter(l=>l.uplineId===id).sort(nameSort);
+const isLeader=st=>/leader/i.test(st||'');
+/* Hub scope: Super User / all-hub admins pick a hub (or all); hub admins only see their hub */
+const canAllHubs=()=>!!me&&(me.super||!me.hub);
+const myHub=()=>!me?'':canAllHubs()?(state.hubView||''):me.hub;
+const inScope=l=>{ const h=myHub(); return !!l&&(!h||l.hub===h); };
+const V=()=>S.leaders.filter(inScope);
+const kidsV=id=>kids(id).filter(inScope);
+const isRootV=l=>isRoot(l)||!inScope(byId(l.uplineId));
+const autoMult=l=>kids(l.id).some(k=>kids(k.id).length>0);
+const isMult=l=>isLeader(l.memberStatus)&&(!!l.multiplier||autoMult(l));
+const multBadge='<span class="badge" style="background:#8e44ad;color:#fff">Multiplier</span>';
+const statusBadge=st=>`<span class="badge ${isLeader(st)?'dl':/timothy/i.test(st||'')?'tim':'mem'}">${esc(st||'—')}</span>`;
+const isMarried=st=>String(st||'').toUpperCase().includes('MARRIED');
+const ord=n=>{const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0]);};
+const genLabel=g=>g===0?'Top Upline':ord(g)+' Generation';
+function gen(l){ let g=0, cur=l, seen=new Set(); while(cur && cur.uplineId && byId(cur.uplineId) && !seen.has(cur.id)){ seen.add(cur.id); cur=byId(cur.uplineId); g++; } if(cur && !(cur.uplineId&&byId(cur.uplineId)) && cur.uplineText) g++; return g; }
+function descendants(id){ const out=new Set(), st=[id]; while(st.length){ const x=st.pop(); kids(x).forEach(k=>{ if(!out.has(k.id)){out.add(k.id); st.push(k.id);} }); } return out; }
+function uplineName(l){ const u=l.uplineId&&byId(l.uplineId); if(!u) return l.uplineText||''; return (l.uplineUnder==='S'&&u.spouse)?u.spouse:u.name; }
+const isRoot=l=>!l.uplineId||!byId(l.uplineId);
+const norm=s=>String(s||'').trim().replace(/\s+/g,' ').toLowerCase();
+function resolveUpline(text, selfId, hub){
+  const n=norm(text); if(!n) return null;
+  const bad = selfId ? new Set([selfId,...descendants(selfId)]) : new Set();
+  const pools = hub ? [S.leaders.filter(l=>l.hub===hub), S.leaders] : [S.leaders];
+  for(const P of pools){
+    let m=P.find(l=>!bad.has(l.id)&&norm(l.name)===n); if(m) return {uplineId:m.id,uplineUnder:'L'};
+    m=P.find(l=>!bad.has(l.id)&&l.spouse&&norm(l.spouse)===n); if(m) return {uplineId:m.id,uplineUnder:'S'};
+  }
+  return null;
+}
+function relink(){ S.leaders.forEach(l=>{ if(isRoot(l) && l.uplineText){ const r=resolveUpline(l.uplineText,l.id,l.hub); if(r){ Object.assign(l,r); l.uplineText=''; } } }); }
+function fmtTime(t){ if(!t) return ''; const [h,m]=t.split(':').map(Number); if(isNaN(h)) return t; return ((h%12)||12)+':'+String(m||0).padStart(2,'0')+(h<12?' AM':' PM'); }
+function timeText(l){ const t=fmtTime(l.time); return l.timeFlexible ? (t? t+' (flexible)':'Flexible') : t; }
+function logAct(a,hub){ S.log.unshift({t:Date.now(), who: me?me.name:'Public registration', a, hub:hub!==undefined?hub:myHub()}); S.log=S.log.slice(0,3000); }
+function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),2200); }
+function openModal(h){ $('#mbox').innerHTML=h; $('#modal').classList.add('on'); }
+function closeModal(){ $('#modal').classList.remove('on'); $('#mbox').innerHTML=''; }
+let _cb=null;
+function confirmBox(msg, onYes, yesLabel='Delete'){ _cb=onYes; openModal(`<h3 style="margin-top:0;color:var(--ind)">Please confirm</h3><p>${msg}</p><div class="row" style="justify-content:flex-end"><button class="btn ghost" data-act="close">Cancel</button><button class="btn ${yesLabel==='Delete'?'red':''}" data-act="cbyes">${esc(yesLabel)}</button></div>`); }
+function promptBox(title, val, onOk){ _cb=onOk; openModal(`<h3 style="margin-top:0;color:var(--ind)">${esc(title)}</h3><input type="text" id="pval" value="${esc(val)}"><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="pok">Save</button></div>`); setTimeout(()=>{const i=$('#pval'); i&&i.focus();},50); }
+function download(name, text, type){ const b=new Blob([text],{type}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},500); }
+
+/* ================= RENDER ================= */
+function render(keepScroll){
+  $('#homeBtn').href = (S.settings&&S.settings.homeUrl)||'/';
+  applyAppearance();
+  $('#who').innerHTML = me ? `${esc(me.name)}<br><button class="btn sm ghost" data-act="logout">Log out</button>` : '';
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.tab===state.tab));
+  $('#hubbar').innerHTML = !me ? '' : canAllHubs()
+    ? `<span>Viewing hub:</span><select id="hubsel"><option value="">All hubs</option>${S.choices.hub.items.map(h=>`<option ${state.hubView===h?'selected':''}>${esc(h)}</option>`).join('')}</select>`
+    : `<span>Hub: <b>${esc(me.hub)}</b></span>`;
+  const app=$('#app');
+  if(!me){ app.innerHTML=loginView(); return; }
+  if(state.tab==='register'){ app.innerHTML = formView(null,{mode:'add',reg:true}); return; }
+  if(state.tab==='leaders') app.innerHTML = state.form ? formView(state.form.id?byId(state.form.id):null, state.form) : leadersView();
+  else if(state.tab==='tree') app.innerHTML = treeView();
+  else if(state.tab==='dash') app.innerHTML = dashView();
+  else if(state.tab==='att') app.innerHTML = attView();
+  else if(state.tab==='maint') app.innerHTML = maintView();
+  const on=document.querySelector('#tabs button.on'); if(on){ const nb=$('#tabs'); nb.scrollLeft=on.offsetLeft-(nb.clientWidth-on.offsetWidth)/2; }
+  if(!keepScroll) window.scrollTo(0,0);
+}
+
+/* ---------- Login ---------- */
+function loginView(){
+  if(FB_MODE) return `<div class="card login"><h2>Administrator Sign in</h2>
+  <form id="loginForm"><label class="f">Email</label><input type="email" name="u" autocomplete="username" autocapitalize="off">
+  <label class="f">Password</label><input type="password" name="p" autocomplete="current-password">
+  <div class="errs" id="lerr"></div><button class="btn" style="width:100%;margin-top:14px">Sign in</button></form>
+  <p class="hint" style="margin-top:12px">Only administrators can register members. Use the same email and password as DG Menu; your account must be added by the Super Admin.</p>
+  <p style="text-align:center;margin-top:10px"><a href="#" data-act="fbforgot" style="font-size:13px">Forgot password?</a></p></div>`;
+  const def = S.admins.some(a=>a.username==='admin'&&a.pin==='1234');
+  return `<div class="card login"><h2>Administrator Login</h2><p class="hint" style="margin-top:-4px">Only administrators can register members.</p>
+  <form id="loginForm"><label class="f">Username</label><input type="text" name="u" autocomplete="username">
+  <label class="f">PIN</label><input type="password" name="p" inputmode="numeric" autocomplete="current-password">
+  <div class="errs" id="lerr"></div><button class="btn" style="width:100%;margin-top:14px">Log in</button></form>
+  ${def?'<p class="hint" style="margin-top:12px">First time? Default login is <b>admin</b> / <b>1234</b>. Change the PIN in Maintenance → Administrators.</p>':''}
+  <p style="text-align:center;margin-top:14px"><a href="#" data-act="forgot" style="font-size:13px">Forgot username or PIN?</a></p></div>`;
+}
+
+/* ---------- Form ---------- */
+function choiceGroup(key, name, val, multi){
+  const c=S.choices[key], vals = multi ? (val||[]) : [val];
+  const inList = v => c.items.includes(v);
+  const otherVals = vals.filter(v=>v && !inList(v));
+  let h = c.items.map(it=>`<label class="opt"><input type="${multi?'checkbox':'radio'}" name="${name}" value="${esc(it)}" ${vals.includes(it)?'checked':''}> ${esc(it)}</label>`).join('');
+  if(c.allowOther || otherVals.length){
+    h += `<label class="opt"><input type="${multi?'checkbox':'radio'}" name="${name}" value="__other" ${otherVals.length?'checked':''}> Other: <input type="text" class="other" data-for="${name}" value="${esc(otherVals.join(', '))}"></label>`;
+  }
+  return `<div class="opts">${h}</div>`;
+}
+function choiceSelect(key, name, val){
+  const c=S.choices[key], isOther=!!val && !c.items.includes(val);
+  return `<select name="${name}"><option value="">— Select —</option>${c.items.map(it=>`<option value="${esc(it)}" ${val===it?'selected':''}>${esc(it)}</option>`).join('')}${c.allowOther||isOther?`<option value="__other" ${isOther?'selected':''}>Other…</option>`:''}</select>${c.allowOther||isOther?`<input type="text" class="other" data-for="${name}" placeholder="Please specify" value="${esc(isOther?val:'')}" style="margin-top:6px;display:${isOther?'block':'none'}">`:''}`;
+}
+function nameOptions(hub){
+  const names=new Set(); S.leaders.forEach(l=>{ if(hub&&l.hub!==hub) return; names.add(l.name); if(l.spouse) names.add(l.spouse); });
+  return [...names].sort(cmpTxt).map(n=>`<option value="${esc(n)}"></option>`).join('');
+}
+const kidRow=v=>`<div class="kid"><input type="text" class="kidin" value="${esc(v)}" placeholder="Child's full name"><button type="button" class="btn sm ghost" data-act="rmkid">✕</button></div>`;
+
+function formView(rec, ctx){
+  const r = rec || {status:'',memberStatus:'',children:[],schedule:[],ministry:[],spouseMinistry:[],uplineId:null,uplineUnder:'L',hub:myHub()};
+  const fixedHub = me && !canAllHubs() && ctx.mode!=='public' ? me.hub : '';
+  let upText = rec ? uplineName(rec) : '';
+  if(!rec && ctx.presetName) r.name=ctx.presetName;
+  if(!rec && ctx.preset){ const [pid,pu]=ctx.preset.split('|'), u=byId(pid); if(u) upText=(pu==='S'&&u.spouse)?u.spouse:u.name; }
+  const married = isMarried(r.status), lead = isLeader(r.memberStatus);
+  const title = ctx.mode==='public'||ctx.reg ? 'Dgroup Member Registration' : (rec ? 'Edit Dgroup Member' : 'Add Dgroup Member');
+  return `<form id="lform" data-mode="${ctx.mode}" data-id="${rec?rec.id:''}">
+  <div class="card"><h2>${title}</h2>
+    ${ctx.mode==='public'?'<p class="hint">Fields marked <span style="color:var(--red)">*</span> are required.</p>':''}
+    <div class="errs"></div>
+    <label class="f">Hub (Satellite) <span class="req">*</span></label>
+    ${fixedHub?`<input type="hidden" name="hub" value="${esc(fixedHub)}"><div class="opt"><b>${esc(fixedHub)}</b></div>`:choiceSelect('hub','hub',r.hub)}
+    <label class="f">Dgroup Member Status <span class="req">*</span></label>
+    ${choiceSelect('memberStatus','memberStatus',r.memberStatus)}
+    <div id="multBox" style="display:${lead?'block':'none'};margin:-2px 0 0 26px;padding:6px 10px;background:#f6f1fa;border-radius:8px">
+      <label class="opt" style="padding:4px 0"><input type="checkbox" name="multiplier" ${r.multiplier||(rec&&autoMult(rec))?'checked':''} ${rec&&autoMult(rec)?'disabled':''}> <b>Multiplier</b></label>
+      <div class="hint">A Dgroup Leader whose downlines also have downlines.${rec&&autoMult(rec)?' <b>Auto-detected from the family tree.</b>':' Ticked automatically once the family tree shows it.'}</div>
+    </div>
+    <label class="f">Name (First Name &amp; Family Name) <span class="req">*</span></label>
+    <input type="text" name="name" value="${esc(r.name)}">
+    <label class="f">Name of Dgroup Leader (Upline) <span class="req" id="upreq" style="display:${lead?'none':'inline'}">*</span><br>
+      <span class="hint">Your own Dgroup Leader — the person one step above you in the family tree. Type the full name; pick from the suggestions if it appears.${lead?'':''}</span></label>
+    <input type="text" name="upline" list="uplist" value="${esc(upText)}" autocomplete="off" placeholder="e.g. Jane Muriel Canotab">
+    <datalist id="uplist">${nameOptions(fixedHub||r.hub)}</datalist>
+    <label class="f">Civil Status <span class="req">*</span></label>
+    ${choiceSelect('civilStatus','status',r.status)}
+    <div id="spouseBox" style="display:${married?'block':'none'}">
+      <label class="f">Name of Spouse if married (First Name &amp; Family Name)</label>
+      <input type="text" name="spouse" value="${esc(r.spouse)}">
+      <label class="opt"><input type="checkbox" name="spouseLeader" ${r.spouseLeader?'checked':''}> Spouse is also a Dgroup Leader</label>
+      <label class="f">Spouse's Ministry <span class="hint">(tick every ministry your spouse serves in)</span></label>
+      ${choiceGroup('ministry','spouseMinistry',r.spouseMinistry||[],true)}
+    </div>
+    <label class="f">Children <span class="hint">(leave empty if none)</span></label>
+    <div id="kids">${(r.children||[]).map(kidRow).join('')}</div>
+    <button type="button" class="btn sm ghost" data-act="addkid">+ Add child</button>
+  </div>
+  <div class="card"><h2>Contact</h2>
+    <label class="f">Contact Number</label><input type="tel" name="contact" value="${esc(r.contact)}">
+    <label class="f">Email address <span class="req">*</span></label><input type="email" name="email" value="${esc(r.email)}">
+    <label class="f">Name in Messenger</label><input type="text" name="messenger" value="${esc(r.messenger)}">
+  </div>
+  <div class="card"><h2>Ministry</h2>
+    <p class="hint">Tick every ministry you serve in. Leave blank if none. (If married, your spouse's ministry is in the Civil Status section.)</p>
+    ${choiceGroup('ministry','ministry',r.ministry||[],true)}
+  </div>
+  <div class="card" id="dgBox" style="display:${lead?'block':'none'}"><h2>Dgroup you lead</h2>
+    <p class="hint">For Dgroup Leaders only.</p>
+    <label class="f">Dgroup Name <span class="req">*</span></label><input type="text" name="dgroupName" value="${esc(r.dgroupName)}">
+    <label class="f">Dgroup Type <span class="req">*</span></label>${choiceGroup('dgroupType','dgroupType',r.dgroupType,false)}
+    <label class="f">Meeting Setup <span class="req">*</span></label>${choiceGroup('meetingSetup','meetingSetup',r.meetingSetup,false)}
+    <label class="f">Dgroup Schedule <span class="req">*</span></label>${choiceGroup('schedule','schedule',r.schedule,true)}
+    <label class="f">Number of downline members <span class="req">*</span><br><span class="hint">Individual count — children are not included if married</span></label>
+    <input type="number" name="downlineCount" min="0" inputmode="numeric" value="${esc(r.downlineCount)}">
+    <label class="f">Time <span class="req">*</span></label><input type="time" name="time" value="${esc(r.time)}">
+    <label class="f">Flexible time</label><label class="opt"><input type="checkbox" name="timeFlexible" ${r.timeFlexible?'checked':''}> Time is flexible</label>
+  </div>
+  <div class="row noprint" style="justify-content:flex-end;margin-bottom:30px">
+    ${ctx.mode!=='public'&&!ctx.reg?'<button type="button" class="btn ghost" data-act="cancelform">Cancel</button>':''}
+    <button class="btn pmk" type="submit">${ctx.mode==='public'?'Submit Registration':'Save'}</button>
+  </div></form>`;
+}
+function gather(f){
+  const t=n=>((f.querySelector(`[name="${n}"]`)||{}).value||'').trim().replace(/\s+/g,' ');
+  const other=n=>((f.querySelector(`.other[data-for="${n}"]`)||{}).value||'').trim();
+  const radio=n=>{ const sl=f.querySelector(`select[name="${n}"]`); if(sl) return sl.value==='__other'?other(n):sl.value; const x=f.querySelector(`input[name="${n}"]:checked`); if(!x) return ''; return x.value==='__other' ? other(n) : x.value; };
+  const memberStatus=radio('memberStatus'), lead=isLeader(memberStatus);
+  const sched=[...f.querySelectorAll('input[name="schedule"]:checked')].map(x=>x.value).filter(v=>v!=='__other');
+  const so=f.querySelector('input[name="schedule"][value="__other"]');
+  if(so && so.checked && other('schedule')) sched.push(other('schedule'));
+  const multi=n=>{ const a=[...f.querySelectorAll(`input[name="${n}"]:checked`)].map(x=>x.value).filter(v=>v!=='__other'); const o=f.querySelector(`input[name="${n}"][value="__other"]`); if(o&&o.checked&&other(n)) a.push(other(n)); return a; };
+  const mins=multi('ministry');
+  const status=radio('status'), married=isMarried(status);
+  const hubHidden=f.querySelector('input[name=hub][type=hidden]');
+  const mb=f.querySelector('[name=multiplier]');
+  return { hub:hubHidden?hubHidden.value:radio('hub'), ministry:mins, spouseMinistry:married?multi('spouseMinistry'):[],
+    multiplier:lead && !!mb && mb.checked && !mb.disabled,
+    memberStatus, name:t('name'), uplineInput:t('upline'), status,
+    spouse:married?t('spouse'):'', spouseLeader:married && !!(f.querySelector('[name=spouseLeader]')||{}).checked,
+    children:[...f.querySelectorAll('.kidin')].map(i=>i.value.trim()).filter(Boolean),
+    contact:t('contact'), email:t('email'), messenger:t('messenger'),
+    dgroupName:lead?t('dgroupName'):'', dgroupType:lead?radio('dgroupType'):'', meetingSetup:lead?radio('meetingSetup'):'', schedule:lead?sched:[],
+    downlineCount:lead?t('downlineCount'):'', time:lead?t('time'):'', timeFlexible:lead && !!f.querySelector('[name=timeFlexible]').checked
+  };
+}
+function validate(r, id){
+  const e=[], lead=isLeader(r.memberStatus);
+  if(!r.memberStatus) e.push('Dgroup Member Status is required.');
+  if(!r.hub) e.push('Hub (Satellite) is required.');
+  if(!r.name) e.push('Name is required.');
+  else if(S.leaders.some(l=>l.id!==id && l.hub===r.hub && norm(l.name)===norm(r.name))) e.push(`"${r.name}" is already registered${r.hub?' in '+r.hub:''}.`);
+  if(!r.uplineInput && !lead) e.push('Name of Dgroup Leader (Upline) is required.');
+  if(r.uplineInput && norm(r.uplineInput)===norm(r.name)) e.push('Your upline cannot be yourself.');
+  if(r.uplineInput && r.spouse && norm(r.uplineInput)===norm(r.spouse)) e.push('Your upline cannot be your spouse.');
+  if(id && r.uplineInput){ const d=descendants(id); const hit=S.leaders.find(l=>d.has(l.id)&&(norm(l.name)===norm(r.uplineInput)||norm(l.spouse)===norm(r.uplineInput))); if(hit) e.push(`${r.uplineInput} is under this member in the tree, so they can't be the upline.`); }
+  if(!r.status) e.push('Civil Status is required.');
+  if(!r.email) e.push('Email address is required.');
+  else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email)) e.push('Email address looks invalid.');
+  if(lead){
+    if(!r.dgroupName) e.push('Dgroup Name is required.');
+    if(!r.dgroupType) e.push('Dgroup Type is required.');
+    if(!r.meetingSetup) e.push('Meeting Setup is required.');
+    if(!r.schedule.length) e.push('Pick at least one Dgroup Schedule.');
+    if(r.downlineCount===''||isNaN(r.downlineCount)||Number(r.downlineCount)<0) e.push('Number of downline members is required (0 or more).');
+    if(!r.time && !r.timeFlexible) e.push('Time is required (or tick "Time is flexible").');
+  }
+  return e;
+}
+function submitForm(f){
+  const mode=f.dataset.mode, id=f.dataset.id||null, r=gather(f), errs=validate(r,id), box=f.querySelector('.errs');
+  if(errs.length){ box.innerHTML=errs.map(esc).join('<br>'); box.scrollIntoView({behavior:'smooth',block:'center'}); toast('Not saved — please fix the items in red'); return; }
+  state.dirty=false;
+  const up=resolveUpline(r.uplineInput,id,r.hub); const upInput=r.uplineInput; delete r.uplineInput;
+  Object.assign(r, up ? {...up, uplineText:''} : {uplineId:null, uplineUnder:'L', uplineText:upInput});
+  if(id){ const l=byId(id); if(l.memberStatus!==r.memberStatus){ l.statusHistory=(l.statusHistory||[]).concat({t:Date.now(),status:r.memberStatus}); } Object.assign(l,r,{updatedAt:Date.now()}); delete l.sample; delete l.incomplete; logAct('Edited member: '+l.name, l.hub); }
+  else { const now=Date.now(); S.leaders.push({id:uid(),...r,statusHistory:[{t:now,status:r.memberStatus}],createdAt:now,updatedAt:Date.now(),source:mode==='public'?'Self-registered':'Admin'}); logAct((mode==='public'?'Registered: ':'Added member: ')+r.name+' ('+r.memberStatus+')'+(upInput?' under '+upInput:''), r.hub); }
+  relink();
+  if(mode==='public'){ const btn=f.querySelector('button[type=submit]'); if(btn) btn.disabled=true;
+    save().then(()=>{ state.done=r.name; render(); }).catch(()=>{ if(!id){ const nr=S.leaders[S.leaders.length-1]; if(nr&&nr.name===r.name){ S.leaders.pop(); delete SYNC.members[nr.id]; } } if(btn) btn.disabled=false; box.innerHTML='Your registration was not sent. Please check your internet connection and tap Submit again.'; });
+    return; }
+  save();
+  { state.form=null; if(state.tab==='register') state.dirty=false; render(); const nl=S.leaders.find(x=>x.hub===r.hub&&norm(x.name)===norm(r.name)); toast('Saved'+(nl&&uplineName(nl)?' — now under '+uplineName(nl)+' ('+genLabel(gen(nl))+')':'')); }
+}
+function changeUpline(id, text){
+  const l=byId(id); text=String(text||'').trim().replace(/\s+/g,' ');
+  if(text && norm(text)===norm(l.name)) return toast('Upline cannot be the member');
+  if(text && l.spouse && norm(text)===norm(l.spouse)) return toast('Upline cannot be the spouse');
+  const d=descendants(id);
+  if(text && S.leaders.some(x=>d.has(x.id)&&(norm(x.name)===norm(text)||norm(x.spouse)===norm(text)))) return toast(text+' is under '+l.name+' in the tree');
+  const up=resolveUpline(text,id,l.hub);
+  Object.assign(l, up?{...up,uplineText:''}:{uplineId:null,uplineUnder:'L',uplineText:text}, {updatedAt:Date.now()}); delete l.sample;
+  logAct('Changed upline of '+l.name+' to '+(text||'none (top-level)')); relink(); save(); closeModal(); render();
+  toast(l.name+(text?' is now under '+uplineName(l)+' ('+genLabel(gen(l))+')':' is now a top-level upline'));
+}
+function thanksView(){
+  return `<div class="card" style="text-align:center;padding:30px 16px"><div style="font-size:42px">🙏</div><h2>Thank you, ${esc(state.done)}!</h2><p>Your Dgroup Member registration has been received.</p><button class="btn" data-act="again">Register another member</button></div>`;
+}
+
+/* ---------- Leaders list ---------- */
+function leadersView(){
+  return `<div class="card noprint"><div class="row">
+    <input type="text" class="grow" id="lq" placeholder="Search name, spouse, child, Dgroup, email…" value="${esc(state.q)}">
+    <select id="ls" style="width:auto"><option value="">All member statuses</option>${S.choices.memberStatus.items.map(i=>`<option ${state.statusF===i?'selected':''}>${esc(i)}</option>`).join('')}<option value="__mult" ${state.statusF==='__mult'?'selected':''}>Multipliers only</option></select>
+    <select id="lm" style="width:auto"><option value="">All ministries</option>${S.choices.ministry.items.map(i=>`<option ${state.minF===i?'selected':''}>${esc(i)}</option>`).join('')}</select>
+    <select id="lt" style="width:auto"><option value="">All Dgroup types</option>${S.choices.dgroupType.items.map(i=>`<option ${state.typeF===i?'selected':''}>${esc(i)}</option>`).join('')}</select>
+  </div><div class="row" style="margin-top:8px"><button class="btn pmk" data-act="add">+ Add Member</button><button class="btn ghost" data-act="upload">⇪ Mass Upload</button><button class="btn ghost" data-act="tpl">Upload Template</button><button class="btn ghost" data-act="csv">Export CSV (Excel)</button></div></div>
+  <div id="list">${listHTML()}</div>`;
+}
+function listHTML(){
+  const q=state.q.toLowerCase();
+  const list=V().filter(l=>(!state.typeF||l.dgroupType===state.typeF) && (!state.statusF||(state.statusF==='__mult'?isMult(l):l.memberStatus===state.statusF)) && (!state.minF||(l.ministry||[]).includes(state.minF)||(l.spouseMinistry||[]).includes(state.minF)) && (!q || [l.name,l.spouse,l.dgroupName,l.email,l.messenger,l.uplineText,...(l.children||[])].join(' ').toLowerCase().includes(q))).sort(nameSort);
+  const vu=q?[...new Set(V().filter(l=>isRoot(l)&&l.uplineText&&norm(l.uplineText).includes(q)).map(l=>l.uplineText))]:[];
+  const vh=vu.map(n=>`<div class="lcard" style="border-style:dashed"><div class="nm" data-vup="${esc(n)}">${esc(n)}</div><div><span class="badge">Upline · not yet registered</span></div><div class="meta">Downlines: ${vupDowns(n).map(x=>esc(x.name)).join(', ')}</div><div class="acts"><button class="btn sm pmk" data-vup="${esc(n)}">Connect upward / Register</button></div></div>`).join('');
+  if(!list.length) return vh||`<div class="empty">No members found.</div>`;
+  return vh+`<p class="hint">${list.length} member record${list.length>1?'s':''}</p>`+list.map(l=>{
+    const g=gen(l), dc=kidsV(l.id).length;
+    return `<div class="lcard"><div class="nm" data-view="${l.id}">${esc(l.name)}${l.spouse?' &amp; '+esc(l.spouse):''}</div>
+    <div>${statusBadge(l.memberStatus)}${l.incomplete?'<span class="badge" style="background:#fdecea;color:#c0392b">Incomplete</span>':''}${isMult(l)?multBadge:''}<span class="badge gen">${genLabel(g)}</span>${!myHub()?`<span class="badge">${esc(l.hub)}</span>`:''}${l.dgroupType?`<span class="badge">${esc(l.dgroupType)}</span>`:''}${l.meetingSetup?`<span class="badge">${esc(l.meetingSetup)}</span>`:''}<span class="badge">${esc(l.status)}</span></div>
+    <div class="meta">${(l.ministry||[]).length?`Ministry: <b>${esc(l.ministry.join(', '))}</b><br>`:''}${(l.spouseMinistry||[]).length?`Spouse's Ministry: <b>${esc(l.spouseMinistry.join(', '))}</b><br>`:''}${l.dgroupName?`Dgroup: <b>${esc(l.dgroupName)}</b><br>Schedule: ${esc((l.schedule||[]).join(', '))}${timeText(l)?' · '+esc(timeText(l)):''}<br>`:''}
+    Dgroup Leader (Upline): ${uplineName(l)?(isRoot(l)?`<a href="#" data-vup="${esc(l.uplineText)}"><b>${esc(uplineName(l))}</b></a> <span class="hint">(not yet registered — tap to connect)</span>`:`<a href="#" data-view="${l.uplineId}"><b>${esc(uplineName(l))}</b></a>`):'— (top-level)'} · Registered downlines: ${dc}</div>
+    <div class="acts"><button class="btn sm ghost" data-view="${l.id}">View</button><button class="btn sm ghost" data-edit="${l.id}">Edit</button><button class="btn sm ghost" data-chup="${l.id}">Change Upline</button><button class="btn sm ghost" data-adddown="${l.id}">+ Downline</button><button class="btn sm ghost" data-treefrom="${l.id}">Tree</button><button class="btn sm red" data-del="${l.id}">Delete</button></div></div>`;
+  }).join('');
+}
+function detail(id){
+  const l=byId(id); if(!l) return;
+  const d=[...descendants(l.id)].filter(i=>inScope(byId(i))), dir=kidsV(l.id);
+  const row=(k,v)=>`<dt>${k}</dt><dd>${v||'<span class="hint">—</span>'}</dd>`;
+  openModal(`<h3 style="margin-top:0;color:var(--ind)">${esc(l.name)}</h3><span class="badge gen">${genLabel(gen(l))}</span>${l.source?`<span class="badge">${esc(l.source)}</span>`:''}
+  <dl class="dlist" style="margin-top:12px">
+  ${row('Hub',esc(l.hub))}
+  ${row('Member Status',statusBadge(l.memberStatus)+(isMult(l)?' '+multBadge+(autoMult(l)?' <span class="hint">(auto)</span>':''):''))}
+  ${(l.statusHistory||[]).length>1?row('Status history',l.statusHistory.map(h=>esc(new Date(h.t).toLocaleDateString())+' — '+esc(h.status)).join('<br>')):''}
+  ${row('Dgroup Leader (Upline)',uplineName(l)?(isRoot(l)?`<a href="#" data-vup="${esc(l.uplineText)}">${esc(uplineName(l))}</a> <span class="hint">(not yet registered)</span>`:`<a href="#" data-view="${l.uplineId}">${esc(uplineName(l))}</a>`):'Top-level')}
+  ${row('Registered',new Date(l.createdAt).toLocaleString())}
+  ${row('Ministry',esc((l.ministry||[]).join(', ')))}
+  ${row('Civil Status',esc(l.status))}
+  ${l.spouse?row('Spouse',esc(l.spouse)+(l.spouseLeader?' <span class="badge dl">DLeader</span>':'')):''}
+  ${l.spouse?row("Spouse's Ministry",esc((l.spouseMinistry||[]).join(', '))):''}
+  ${row('Children',(l.children||[]).length?l.children.map(esc).join('<br>'):(isMarried(l.status)?'None':''))}
+  ${row('Contact Number',esc(l.contact))}${row('Email',esc(l.email))}${row('Messenger',esc(l.messenger))}
+  ${l.dgroupName?row('Dgroup Name',esc(l.dgroupName))+row('Dgroup Type',esc(l.dgroupType))+row('Meeting Setup',esc(l.meetingSetup))+row('Schedule',esc((l.schedule||[]).join(', ')))+row('Time',esc(timeText(l)))+row('Downline members (declared)',esc(l.downlineCount)):''}
+  ${row('Direct downlines',dir.length?dir.map(k=>esc(k.name)+(k.uplineUnder==='S'&&l.spouse?` <span class="hint">(under ${esc(l.spouse)})</span>`:'')).join('<br>'):'')}
+  ${row('All downlines',String(d.length))}
+  </dl><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn ghost" data-act="close">Close</button><button class="btn ghost" data-treefrom="${l.id}">Tree</button><button class="btn ghost" data-chup="${l.id}">Change Upline</button><button class="btn ghost" data-edit="${l.id}">Edit</button><button class="btn pmk" data-adddown="${l.id}">+ Downline</button></div>`);
+}
+function delLeader(id){
+  const l=byId(id); const dk=kids(id);
+  confirmBox(`Delete <b>${esc(l.name)}</b>?${dk.length?`<br><br>${dk.length} direct downline(s) will be moved up ${uplineName(l)?'under <b>'+esc(uplineName(l))+'</b>':'to top-level'}.`:''}`, ()=>{
+    dk.forEach(k=>{ k.uplineId=l.uplineId||null; k.uplineUnder=l.uplineUnder||'L'; k.uplineText=l.uplineText||''; });
+    S.leaders=S.leaders.filter(x=>x.id!==id); logAct('Deleted leader: '+l.name); save(); closeModal(); render(); toast('Deleted');
+  });
+}
+
+/* ---------- Family tree ---------- */
+function treeView(){
+  const all=V(), maxG=all.reduce((m,l)=>Math.max(m,gen(l)),0);
+  const people=all.reduce((n,l)=>n+1+(l.spouse?1:0),0), roots=topNodes().length;
+  return `<div class="stats noprint"><div class="stat"><b>${all.length}</b><span>Member records</span></div><div class="stat"><b>${people}</b><span>People incl. spouses</span></div><div class="stat"><b>${roots}</b><span>Top uplines</span></div><div class="stat"><b>${maxG}</b><span>Generations deep</span></div></div>
+  <div class="card noprint"><div class="row">
+    <select id="troot" class="grow"><option value="">All top-level uplines</option>${all.slice().sort(nameSort).map(l=>`<option value="${l.id}" ${state.treeRoot===l.id?'selected':''}>Start from: ${esc(l.name)}</option>`).join('')}</select>
+    <input type="text" class="grow" id="tq" placeholder="Find a name in the tree…" value="${esc(state.treeQ)}">
+  </div><div class="row" style="margin-top:8px">
+    <button class="btn sm ${state.treeMode==='outline'?'':'ghost'}" data-mode="outline">List view</button>
+    <button class="btn sm ${state.treeMode==='chart'?'':'ghost'}" data-mode="chart">Chart view</button>
+    <button class="btn sm ghost" data-act="expand">Expand all</button><button class="btn sm ghost" data-act="collapse">Collapse all</button>
+    <button class="btn sm ghost" data-act="print">Print</button>
+  </div></div><div id="treebody">${treeBody()}</div>`;
+}
+/* Top of tree: registered roots, plus a placeholder node for each upline name typed but not yet registered */
+function topNodes(){
+  const out=[], virt={};
+  V().filter(isRootV).sort(nameSort).forEach(l=>{
+    if(isRoot(l) && l.uplineText){ const k='v:'+norm(l.uplineText); if(!virt[k]){ virt[k]={virtual:true,id:k,name:l.uplineText,members:[]}; out.push(virt[k]); } virt[k].members.push(l); }
+    else out.push(l);
+  });
+  return out.sort(nameSort);
+}
+function treeBody(){
+  const roots = state.treeRoot ? [byId(state.treeRoot)].filter(Boolean) : topNodes();
+  if(!roots.length) return `<div class="empty">No members yet. Registrations will build the family tree.</div>`;
+  const q=state.treeQ.trim().toLowerCase();
+  const wrap=(id,card,ch,g,seen)=>{
+    const col=!q && state.collapsed.has(id);
+    const tog=ch.length?`<button class="tog" data-tog="${esc(id)}" title="${col?'Expand':'Collapse'}">${col?'+':'−'}</button>`:'<span class="tog sp"></span>';
+    const sub=ch.length&&!col?`<ul>${ch.map(c=>node(c,g+1,seen)).join('')}</ul>`:'';
+    return state.treeMode==='chart' ? `<li>${card}${ch.length?tog:''}${sub}</li>` : `<li><div class="onode">${tog}${card}</div>${sub}</li>`;
+  };
+  const node=(l,g,seen)=>{
+    if(l.virtual){
+      const hit=q && l.name.toLowerCase().includes(q);
+      const card=`<div class="pcard virt g0${hit?' hit':''}" data-vup="${esc(l.name)}"><div class="gl">Dgroup Leader (Upline)</div><div class="ln"><b>Name:</b> ${esc(l.name)}</div><div class="sub">Not yet registered · ${l.members.length} downline${l.members.length>1?'s':''} · <u>tap to connect upward</u></div></div>`;
+      return wrap(l.id,card,l.members,0,seen);
+    }
+    if(seen.has(l.id)) return ''; seen.add(l.id);
+    const ch=kidsV(l.id), hit=q && [l.name,l.spouse,...(l.children||[])].join(' ').toLowerCase().includes(q);
+    return wrap(l.id, personCard(l,g,hit,ch.length), ch, g, seen);
+  };
+  const seen=new Set(), inner=roots.map(r=>node(r,r.virtual?0:gen(r),seen)).join('');
+  return state.treeMode==='chart' ? `<div class="chartwrap"><div class="tree"><ul>${inner}</ul></div></div>` : `<ul class="outline">${inner}</ul>`;
+}
+const shortBadge=st=>`<span class="badge ${isLeader(st)?'dl':/timothy/i.test(st||'')?'tim':'mem'}">${isLeader(st)?'DL':esc(String(st||'').replace(/^dgroup\s+/i,''))}</span>`;
+function personCard(l,g,hit,nd){
+  const kidsTxt=(l.children||[]).length ? l.children.map(esc).join(', ') : 'None';
+  return `<div class="pcard g${Math.min(g,6)}${hit?' hit':''}" data-view="${l.id}">
+    <div class="gl">${genLabel(g)}${g>0&&uplineName(l)?` · under ${esc(uplineName(l))}`:''}</div>
+    <div class="ln"><b>Name:</b> ${esc(l.name)} ${shortBadge(l.memberStatus)}${isMult(l)?' <span class="badge" style="background:#8e44ad;color:#fff">M</span>':''}</div>
+    ${l.spouse?`<div class="ln"><b>Spouse:</b> ${esc(l.spouse)}${l.spouseLeader?' <span class="badge dl">DL</span>':''}</div>`:''}
+    ${isMarried(l.status)||(l.children||[]).length?`<div class="ln"><b>Child${(l.children||[]).length>1?'ren':''}:</b> ${kidsTxt}</div>`:''}
+    ${!isMarried(l.status)?`<div class="ln"><b>Status:</b> ${esc(l.status)}</div>`:''}
+    <div class="sub">${l.dgroupName?esc(l.dgroupName)+' · '+esc(l.dgroupType):esc(l.memberStatus)}${nd?` · ${nd} downline${nd>1?'s':''}`:''}</div></div>`;
+}
+
+/* ---------- Report Dashboard ---------- */
+const stColor=st=>isLeader(st)?'#FF7518':/timothy/i.test(st||'')?'#16a085':/member/i.test(st||'')?'#2e86de':'#7f8c8d';
+function statusList(rows){ const l=[...S.choices.memberStatus.items]; rows.forEach(r=>{ if(r.memberStatus&&!l.includes(r.memberStatus)) l.push(r.memberStatus); }); return l; }
+function dashRows(){ const all=V(); if(!state.dashRoot) return all; const r=byId(state.dashRoot); if(!r||!inScope(r)) return all; const d=descendants(r.id); return all.filter(l=>l.id===r.id||d.has(l.id)); }
+function dashData(){
+  const rows=dashRows(), sts=statusList(rows), cnt=st=>rows.filter(r=>r.memberStatus===st).length;
+  const byGen={}; rows.forEach(r=>{ const g=gen(r); (byGen[g]=byGen[g]||[]).push(r); });
+  const byCivil={}; rows.forEach(r=>{ (byCivil[r.status||'—']=byCivil[r.status||'—']||[]).push(r); });
+  const ups=rows.map(l=>{ const k=kidsV(l.id), d=[...descendants(l.id)].map(byId).filter(inScope); return {l,k,d}; }).filter(x=>x.k.length).sort((a,b)=>b.d.length-a.d.length||nameSort(a.l,b.l));
+  const pend={}; rows.filter(l=>isRoot(l)&&l.uplineText).forEach(l=>{ const k=norm(l.uplineText); (pend[k]=pend[k]||{name:l.uplineText,m:[]}).m.push(l); });
+  const months=[]; const now=new Date(); for(let i=5;i>=0;i--){ const d=new Date(now.getFullYear(),now.getMonth()-i,1); months.push({k:d.getFullYear()+'-'+d.getMonth(),label:d.toLocaleString('en',{month:'short',year:'2-digit'})}); }
+  const mk=t=>{ const d=new Date(t); return d.getFullYear()+'-'+d.getMonth(); };
+  const dgs=rows.filter(r=>isLeader(r.memberStatus)&&r.dgroupName);
+  const types=[...S.choices.dgroupType.items]; dgs.forEach(r=>{ if(r.dgroupType&&!types.includes(r.dgroupType)) types.push(r.dgroupType); });
+  const setups=[...S.choices.meetingSetup.items]; dgs.forEach(r=>{ if(r.meetingSetup&&!setups.includes(r.meetingSetup)) setups.push(r.meetingSetup); });
+  const mins=[...S.choices.ministry.items]; rows.forEach(r=>[...(r.ministry||[]),...(r.spouseMinistry||[])].forEach(m=>{ if(!mins.includes(m)) mins.push(m); }));
+  const MP=ministryPeople(rows), inMin=m=>MP.filter(p=>p.mins.includes(m));
+  const noMin=MP.filter(p=>!p.mins.length);
+  const serving=MP.length-noMin.length, people=MP.length;
+  return {people,dgs,types,setups,mins,inMin,noMin,serving,rows,sts,cnt,byGen,byCivil,ups,pend:Object.values(pend),months,mk};
+}
+function dashView(){
+  const D=dashData(), tot=D.rows.length, max=Math.max(1,...D.sts.map(D.cnt));
+  const pct=n=>tot?Math.round(n*100/tot)+'%':'0%';
+  const th=`<th>Total</th>`+D.sts.map(s=>`<th>${esc(s)}</th>`).join('');
+  const line=(lbl,arr)=>`<tr><td>${lbl}</td><td><b>${arr.length}</b></td>${D.sts.map(s=>`<td>${arr.filter(r=>r.memberStatus===s).length}</td>`).join('')}</tr>`;
+  const gens=Object.keys(D.byGen).map(Number).sort((a,b)=>a-b);
+  return `<div class="card noprint"><div class="row"><select id="dr" class="grow"><option value="">${myHub()?'Whole hub — '+esc(myHub()):'Whole registry (all hubs)'}</option>${V().filter(l=>kidsV(l.id).length).sort(nameSort).map(l=>`<option value="${l.id}" ${state.dashRoot===l.id?'selected':''}>Network of: ${esc(l.name)}</option>`).join('')}</select>
+</div><div class="row" style="margin-top:8px"><button class="btn sm" data-act="dashxlsx">⬇ Export to Excel</button><button class="btn sm pmk" data-act="dashppt">⬇ PowerPoint Report</button><button class="btn sm ghost" data-act="print">Print</button></div></div>
+  <div class="stats"><div class="stat" style="border-top:4px solid var(--ind)"><b>${D.dgs.length}</b><span>Total Dgroups</span></div><div class="stat"><b>${tot}</b><span>Total registered</span></div>${D.sts.map(s=>`<div class="stat" style="border-top:4px solid ${stColor(s)}"><b>${D.cnt(s)}</b><span>${esc(s)} · ${pct(D.cnt(s))}</span></div>`).join('')}<div class="stat" style="border-top:4px solid #8e44ad"><b>${D.rows.filter(isMult).length}</b><span>Multipliers · ${D.rows.some(r=>isLeader(r.memberStatus))?Math.round(D.rows.filter(isMult).length*100/D.rows.filter(r=>isLeader(r.memberStatus)).length):0}% of DLeaders</span></div><div class="stat"><b>${D.serving}</b><span>People serving in a ministry (incl. spouses) · ${D.people?Math.round(D.serving*100/D.people):0}%</span></div></div>
+  ${growthCard(D)}
+  ${upgradesCard(D)}
+  <div class="card"><h3>Dgroup Member Status</h3>${D.sts.map(s=>`<div class="bar"><div class="lb">${esc(s)}</div><div class="tr"><div class="fl" style="width:${D.cnt(s)*100/max}%;background:${stColor(s)}"></div></div><div class="v">${D.cnt(s)} <span class="hint">${pct(D.cnt(s))}</span></div></div>`).join('')}</div>
+  <div class="card"><h3>Dgroups — ${D.dgs.length} total</h3>
+    <div class="tw"><table class="rep"><tr><th>Dgroup Type</th><th>Dgroups</th>${D.setups.map(x=>`<th>${esc(x)}</th>`).join('')}</tr>
+    ${D.types.map(t=>{ const a=D.dgs.filter(r=>r.dgroupType===t); return `<tr><td>${esc(t)}</td><td><b>${a.length}</b></td>${D.setups.map(x=>`<td>${a.filter(r=>r.meetingSetup===x).length}</td>`).join('')}</tr>`; }).join('')}
+    <tr><td><b>All</b></td><td><b>${D.dgs.length}</b></td>${D.setups.map(x=>`<td><b>${D.dgs.filter(r=>r.meetingSetup===x).length}</b></td>`).join('')}</tr></table></div>
+    <p class="hint">Counts each Dgroup Leader record with a Dgroup Name. A couple leading together counts as one Dgroup.</p></div>
+  <div class="card"><h3>Ministry</h3>${(()=>{ const mx=Math.max(1,...D.mins.map(m=>D.inMin(m).length)); return D.mins.map(m=>{ const n=D.inMin(m).length; return `<div class="bar"><div class="lb">${esc(m)}</div><div class="tr"><div class="fl" style="width:${n*100/mx}%;background:var(--ind2)"></div></div><div class="v">${n}</div></div>`; }).join(''); })()}
+    <div class="tw" style="margin-top:10px"><table class="rep"><tr><th>Ministry</th><th>People</th><th>Registered members</th><th>Spouses</th></tr>${D.mins.map(m=>{ const a=D.inMin(m); return `<tr><td>${esc(m)}</td><td><b>${a.length}</b></td><td>${a.filter(p=>p.who==='member').length}</td><td>${a.filter(p=>p.who==='spouse').length}</td></tr>`; }).join('')}<tr><td><i>No ministry</i></td><td><b>${D.noMin.length}</b></td><td>${D.noMin.filter(p=>p.who==='member').length}</td><td>${D.noMin.filter(p=>p.who==='spouse').length}</td></tr></table></div>
+    <p class="hint">Counts people: each registered member plus their spouse (if married). Couples can serve in different ministries; someone in two ministries is counted in each.</p></div>
+  <div class="card"><h3>Status by Generation</h3><div class="tw"><table class="rep"><tr><th>Generation</th>${th}</tr>${gens.map(g=>line(genLabel(g),D.byGen[g])).join('')}${line('<b>All</b>',D.rows)}</table></div></div>
+  <div class="card"><h3>Status by Civil Status</h3><div class="tw"><table class="rep"><tr><th>Civil Status</th>${th}</tr>${Object.keys(D.byCivil).sort().map(c=>line(esc(c),D.byCivil[c])).join('')}</table></div></div>
+  <div class="card"><h3>Registrations per Month</h3><div class="tw"><table class="rep"><tr><th>Month</th>${th}</tr>${D.months.map(m=>line(m.label,D.rows.filter(r=>D.mk(r.createdAt)===m.k))).join('')}</table></div></div>
+  <div class="card"><h3>Uplines and their Downlines</h3>${D.ups.length?`<div class="tw"><table class="rep"><tr><th>Dgroup Leader (Upline)</th><th>Direct</th>${D.sts.map(s=>`<th>${esc(s)}</th>`).join('')}<th>Whole network</th></tr>${D.ups.map(x=>`<tr><td><a href="#" data-view="${x.l.id}">${esc(x.l.name)}</a>${isMult(x.l)?' '+multBadge:''}</td><td><b>${x.k.length}</b></td>${D.sts.map(s=>`<td>${x.k.filter(r=>r.memberStatus===s).length}</td>`).join('')}<td>${x.d.length}</td></tr>`).join('')}</table></div>`:'<div class="hint">No registered uplines with downlines yet.</div>'}</div>
+  ${!state.dashRoot?`<div class="card"><h3>Uplines not yet registered</h3>${D.pend.length?D.pend.map(p=>`<div class="citem"><div class="t"><b>${esc(p.name)}</b> <span class="u">· ${p.m.length} downline${p.m.length>1?'s':''}: ${p.m.map(m=>esc(m.name)).join(', ')}</span></div></div>`).join('')+'<p class="hint">Once these leaders register with the same name, their downlines link to them automatically.</p>':'<div class="hint">All uplines are registered.</div>'}</div>`:''}`;
+}
+function dashCSV(){
+  const D=dashData(), out=[['Dgroup Member Status Report', state.dashRoot?'Network of '+byId(state.dashRoot).name:'Whole registry', new Date().toLocaleString()],[],['Status','Count','Percent']];
+  D.sts.forEach(s=>out.push([s,D.cnt(s),D.rows.length?(D.cnt(s)*100/D.rows.length).toFixed(1)+'%':'0%'])); out.push(['Total',D.rows.length,'']);
+  out.push(['Total Dgroups',D.dgs.length,'']);
+  { const G=growthData(D.rows,D.sts), ks=[...D.sts,'dgroups','total'];
+    out.push([],['Growth from',new Date(G.from).toLocaleString(),'to',new Date(G.to).toLocaleString()],['Count','Start','End','Change']);
+    ks.forEach(k=>out.push([k==='dgroups'?'Dgroups':k==='total'?'Total registered':k,G.start[k],G.end[k],G.end[k]-G.start[k]]));
+    out.push([],['Period','New registrations',...D.sts,'Dgroups']); G.buckets.forEach(b=>out.push([b.label,b.added,...D.sts.map(s=>b.at[s]),b.at.dgroups]));
+  }
+  out.push([],['Dgroup Type','Dgroups',...D.setups]); D.types.forEach(t=>{ const a=D.dgs.filter(r=>r.dgroupType===t); out.push([t,a.length,...D.setups.map(x=>a.filter(r=>r.meetingSetup===x).length)]); });
+  out.push([],['Ministry','People','Members','Spouses']); D.mins.forEach(m=>{ const a=D.inMin(m); out.push([m,a.length,a.filter(p=>p.who==='member').length,a.filter(p=>p.who==='spouse').length]); });
+  out.push([],['Generation','Total',...D.sts]); Object.keys(D.byGen).map(Number).sort((a,b)=>a-b).forEach(g=>out.push([genLabel(g),D.byGen[g].length,...D.sts.map(s=>D.byGen[g].filter(r=>r.memberStatus===s).length)]));
+  out.push([],['Upline','Direct downlines',...D.sts,'Whole network']); D.ups.forEach(x=>out.push([x.l.name,x.k.length,...D.sts.map(s=>x.k.filter(r=>r.memberStatus===s).length),x.d.length]));
+  const csv=out.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\r\n');
+  download('Dgroup_Status_Report_'+new Date().toISOString().slice(0,10)+'.csv','﻿'+csv,'text/csv');
+}
+
+/* ---------- Growth monitor (date/time range) ---------- */
+const toLocalInput=d=>{ const x=new Date(d); return new Date(x-x.getTimezoneOffset()*60000).toISOString().slice(0,16); };
+function presetRange(k){ const r=presetDates(k); state.gFrom=r.from; state.gTo=r.to; state.gPreset=k; }
+function presetDates(k){
+  const now=new Date(), eod=new Date(now); eod.setHours(23,59,0,0); const end=toLocalInput(eod); let st;
+  if(k==='month') st=new Date(now.getFullYear(),now.getMonth(),1);
+  else if(k==='3m') st=new Date(now.getFullYear(),now.getMonth()-2,1);
+  else if(k==='year') st=new Date(now.getFullYear(),0,1);
+  else { const f=Math.min(Date.now(),...S.leaders.map(l=>l.createdAt||Date.now()),...((S.att&&S.att.sessions)||[]).map(x=>new Date(x.date).getTime()||Date.now())); st=new Date(f); st.setHours(0,0,0,0); }
+  return {from:toLocalInput(st),to:end};
+}
+/* Member status as of time t (uses status history so promotions are counted on the right date) */
+function statusAt(l,t){
+  if((l.createdAt||0)>t) return null;
+  const h=l.statusHistory||[]; let st=null;
+  for(const x of h){ if(x.t<=t) st=x.status; }
+  return st || (h.length?h[0].status:l.memberStatus);
+}
+function countAt(rows,t,sts){
+  const o={total:0,dgroups:0}; sts.forEach(s=>o[s]=0);
+  rows.forEach(l=>{ const s=statusAt(l,t); if(s===null) return; o.total++; if(o[s]!==undefined) o[s]++; if(isLeader(s)&&l.dgroupName) o.dgroups++; });
+  return o;
+}
+function growthData(rows,sts){
+  if(!state.gFrom) presetRange('3m');
+  const from=new Date(state.gFrom).getTime(), to=new Date(state.gTo).getTime()+59999;
+  const days=(to-from)/864e5, gran=days<=31?'day':days<=184?'week':'month';
+  const buckets=[]; let c=new Date(from);
+  if(gran==='week'){ c.setHours(0,0,0,0); c.setDate(c.getDate()-c.getDay()); }
+  if(gran==='month'){ c=new Date(c.getFullYear(),c.getMonth(),1); }
+  while(c.getTime()<=to && buckets.length<400){
+    const s=c.getTime(), n=new Date(c);
+    if(gran==='day') n.setDate(n.getDate()+1); else if(gran==='week') n.setDate(n.getDate()+7); else n.setMonth(n.getMonth()+1);
+    const e=Math.min(n.getTime()-1,to);
+    const label=gran==='month'?c.toLocaleString('en',{month:'short',year:'numeric'}):gran==='week'?'Wk of '+c.toLocaleDateString('en',{month:'short',day:'numeric'}):c.toLocaleDateString('en',{month:'short',day:'numeric'});
+    buckets.push({label,s:Math.max(s,from),e,at:countAt(rows,e,sts),added:rows.filter(l=>l.createdAt>=Math.max(s,from)&&l.createdAt<=e).length});
+    c=n;
+  }
+  return {from,to,gran,buckets,start:countAt(rows,from-1,sts),end:countAt(rows,to,sts),newRegs:rows.filter(l=>l.createdAt>=from&&l.createdAt<=to)};
+}
+function growthChart(G,metrics){
+  if(G.buckets.length<2) return '<p class="hint">Pick a longer range to see the trend chart.</p>';
+  const W=640,H=220,P=34, n=G.buckets.length, mx=Math.max(1,...G.buckets.flatMap(b=>metrics.map(m=>b.at[m.k])));
+  const x=i=>P+(W-P-10)*i/(n-1), y=v=>H-24-(H-44)*v/mx;
+  const grid=[0,.25,.5,.75,1].map(f=>{ const v=Math.round(mx*f); return `<line x1="${P}" x2="${W-10}" y1="${y(v)}" y2="${y(v)}" stroke="#eef1f6"/><text x="${P-6}" y="${y(v)+4}" font-size="10" text-anchor="end" fill="#677385">${v}</text>`; }).join('');
+  const step=Math.ceil(n/6), xl=G.buckets.map((b,i)=>i%step===0||i===n-1?`<text x="${x(i)}" y="${H-6}" font-size="10" text-anchor="middle" fill="#677385">${esc(b.label.replace('Wk of ',''))}</text>`:'').join('');
+  const lines=metrics.map(m=>`<polyline fill="none" stroke="${m.c}" stroke-width="2.5" points="${G.buckets.map((b,i)=>x(i)+','+y(b.at[m.k])).join(' ')}"/>`).join('');
+  const legend=metrics.map(m=>`<span style="display:inline-flex;align-items:center;gap:4px;margin-right:10px;font-size:12px"><span style="width:12px;height:3px;background:${m.c};display:inline-block"></span>${esc(m.l)}</span>`).join('');
+  return `<div class="tw"><svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:420px">${grid}${lines}${xl}</svg></div><div>${legend}</div>`;
+}
+function growthCard(D){
+  const G=growthData(D.rows,D.sts);
+  const metrics=[...D.sts.slice().reverse().map(s=>({k:s,l:s,c:stColor(s)})),{k:'dgroups',l:'Dgroups',c:'#00416A'}];
+  const chg=(a,b)=>{ const d=b-a, p=a?Math.round(d*100/a)+'%':(b?'new':'0%'); const col=d>0?'var(--grn)':d<0?'var(--red)':'var(--mut)'; return `<span style="color:${col};font-weight:700">${d>0?'▲ +':d<0?'▼ ':'■ '}${d} <span style="font-weight:400">(${p})</span></span>`; };
+  const pre=[['month','This month'],['3m','Last 3 months'],['year','This year'],['all','All time']];
+  return `<div class="card"><h3>Growth Monitor</h3>
+  <div class="row noprint"><label class="grow" style="min-width:220px"><span class="hint">From</span><input type="datetime-local" id="gf" value="${esc(state.gFrom)}"></label><label class="grow" style="min-width:220px"><span class="hint">To</span><input type="datetime-local" id="gt" value="${esc(state.gTo)}"></label></div>
+  <div class="row noprint" style="margin:8px 0">${pre.map(([k,v])=>`<button class="btn sm ${state.gPreset===k?'':'ghost'}" data-gp="${k}">${v}</button>`).join('')}</div>
+  <p class="hint">${new Date(G.from).toLocaleString()} → ${new Date(G.to).toLocaleString()} · grouped by ${G.gran}</p>
+  <div class="tw"><table class="rep"><tr><th>Count</th><th>Start</th><th>End</th><th>Change</th></tr>
+  ${metrics.map(m=>`<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${m.c};margin-right:6px"></span>${esc(m.l)}</td><td>${G.start[m.k]}</td><td><b>${G.end[m.k]}</b></td><td>${chg(G.start[m.k],G.end[m.k])}</td></tr>`).join('')}
+  <tr><td><b>Total registered</b></td><td>${G.start.total}</td><td><b>${G.end.total}</b></td><td>${chg(G.start.total,G.end.total)}</td></tr></table></div>
+  <p class="hint">Promotions count on the date they were saved (e.g. a Member edited to Timothy moves from one row to the other).</p>
+  ${growthChart(G,metrics)}
+  <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600;color:var(--ind)">Per ${G.gran} breakdown</summary>
+  <div class="tw"><table class="rep"><tr><th>Period</th><th>New regs</th>${metrics.map(m=>`<th>${esc(m.l)}</th>`).join('')}</tr>
+  ${G.buckets.map(b=>`<tr><td>${esc(b.label)}</td><td>${b.added?'+'+b.added:'0'}</td>${metrics.map(m=>`<td>${b.at[m.k]}</td>`).join('')}</tr>`).join('')}</table></div></details></div>`;
+}
+/* ---------- Upgrades (status changes) in a date range ---------- */
+function upgradesIn(rows,from,to){
+  const out=[];
+  rows.forEach(l=>{ const h=l.statusHistory||[]; for(let i=1;i<h.length;i++){ if(h[i].t>=from&&h[i].t<=to&&h[i].status!==h[i-1].status) out.push({l,from:h[i-1].status,to:h[i].status,t:h[i].t}); } });
+  return out.sort((a,b)=>b.t-a.t);
+}
+const isT2L=u=>/timothy/i.test(u.from)&&isLeader(u.to);
+const isM2T=u=>/member/i.test(u.from)&&/timothy/i.test(u.to);
+function upgradesCard(D){
+  const G=growthData(D.rows,D.sts), U=upgradesIn(D.rows,G.from,G.to), t2l=U.filter(isT2L), m2t=U.filter(isM2T), oth=U.filter(u=>!isT2L(u)&&!isM2T(u));
+  const li=u=>`<div class="citem"><div class="t"><a href="#" data-view="${u.l.id}"><b>${esc(u.l.name)}</b></a> <span class="u">· ${esc(u.from)} → <b>${esc(u.to)}</b> · ${esc(new Date(u.t).toLocaleDateString())}${uplineName(u.l)?' · under '+esc(uplineName(u.l)):''}</span></div></div>`;
+  return `<div class="card"><h3>Upgrades in the date range</h3>
+  <div class="stats" style="margin-bottom:6px"><div class="stat" style="border-top:4px solid #FF7518"><b>${t2l.length}</b><span>Timothy → Dgroup Leader</span></div><div class="stat" style="border-top:4px solid #16a085"><b>${m2t.length}</b><span>Member → Timothy</span></div>${oth.length?`<div class="stat"><b>${oth.length}</b><span>Other status changes</span></div>`:''}</div>
+  ${t2l.length?`<p style="margin:8px 0 2px"><b style="color:#FF7518">Timothies upgraded to Dgroup Leader</b></p>${t2l.map(li).join('')}`:''}
+  ${m2t.length?`<p style="margin:10px 0 2px"><b style="color:#16a085">Members upgraded to Timothy</b></p>${m2t.map(li).join('')}`:''}
+  ${oth.length?`<details style="margin-top:8px"><summary style="cursor:pointer;color:var(--ind);font-weight:600">Other status changes (${oth.length})</summary>${oth.map(li).join('')}</details>`:''}
+  ${!U.length?'<div class="hint">No status changes in this date range. Upgrades are recorded when a member\'s Status is changed with Edit.</div>':''}
+  <p class="hint">Uses the From / To dates of the Growth Monitor above.</p></div>`;
+}
+/* ---------- Ministry counts people: member + spouse ---------- */
+function ministryPeople(rows){
+  const P=[]; rows.forEach(l=>{ P.push({l,who:'member',mins:l.ministry||[]}); if(l.spouse&&isMarried(l.status)) P.push({l,who:'spouse',mins:l.spouseMinistry||[]}); });
+  return P;
+}
+/* ---------- Library loader (Excel / PowerPoint) ---------- */
+const LIBS={XLSX:['https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js','https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js','https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'],
+  PptxGenJS:['https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js','https://unpkg.com/pptxgenjs@3.12.0/dist/pptxgen.bundle.js','https://cdnjs.cloudflare.com/ajax/libs/pptxgenjs/3.12.0/pptxgen.bundle.js']};
+function loadLib(g){
+  if(window[g]) return Promise.resolve(window[g]);
+  return LIBS[g].reduce((p,u)=>p.catch(()=>new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src=u; sc.onload=()=>window[g]?res(window[g]):rej(); sc.onerror=()=>{ sc.remove(); rej(); }; document.head.appendChild(sc); })), Promise.reject());
+}
+const fileStamp=()=>(myHub()||'All_Hubs').replace(/\s+/g,'_')+'_'+todayStr();
+function xlsxBook(XLSX,sheets,name){
+  const wb=XLSX.utils.book_new();
+  sheets.forEach(([n,aoa])=>{ const ws=XLSX.utils.aoa_to_sheet(aoa); const w=[]; aoa.forEach(r=>r.forEach((v,i)=>{ w[i]=Math.min(45,Math.max(w[i]||8,String(v??'').length+2)); })); ws['!cols']=w.map(x=>({wch:x})); XLSX.utils.book_append_sheet(wb,ws,n.slice(0,31)); });
+  XLSX.writeFile(wb,name);
+}
+/* ---------- Dashboard report data shared by Excel + PowerPoint ---------- */
+function dashReport(){
+  const D=dashData(), G=growthData(D.rows,D.sts), U=upgradesIn(D.rows,G.from,G.to);
+  const scope=(myHub()||'All hubs')+(state.dashRoot&&byId(state.dashRoot)?' · Network of '+byId(state.dashRoot).name:'');
+  const range=new Date(G.from).toLocaleDateString()+' – '+new Date(G.to).toLocaleDateString();
+  const mp=ministryPeople(D.rows), mins=D.mins.map(m=>[m,mp.filter(p=>p.mins.includes(m)).length,mp.filter(p=>p.who==='member'&&p.mins.includes(m)).length,mp.filter(p=>p.who==='spouse'&&p.mins.includes(m)).length]);
+  const lead=D.rows.filter(r=>isLeader(r.memberStatus)), mult=lead.filter(isMult);
+  // attendance in same range
+  const ids=new Set(D.dgs.map(l=>l.id)), f=toLocalInput(G.from).slice(0,10), t=toLocalInput(G.to).slice(0,10);
+  const mts=S.att.meetings.filter(m=>ids.has(m.dgId)&&m.date>=f&&m.date<=t), aP=mts.reduce((s,m)=>s+m.mP,0), aT=mts.reduce((s,m)=>s+m.mP+m.mA+m.mE,0);
+  return {D,G,U,scope,range,mins,lead,mult,att:{meetings:mts.length,met:new Set(mts.map(m=>m.dgId)).size,present:aP,rate:aT?Math.round(aP*100/aT):0,avg:mts.length?Math.round(aP/mts.length*10)/10:0}};
+}
+function dashExcel(){
+  toast('Preparing Excel…');
+  loadLib('XLSX').then(XLSX=>{
+    const R=dashReport(), {D,G}=R, ks=[...D.sts,'dgroups','total'], nm=k=>k==='dgroups'?'Dgroups':k==='total'?'Total registered':k;
+    const summary=[[settingsGet().title+' Report'],['Scope',R.scope],['Date range',R.range],['Generated',new Date().toLocaleString()],[],['Measure','Count'],['Total Dgroups',D.dgs.length],['Total registered',D.rows.length],...D.sts.map(s=>[s,D.cnt(s)]),['Multipliers',R.mult.length],['People serving in a ministry (incl. spouses)',ministryPeople(D.rows).filter(p=>p.mins.length).length],['Timothy → Dgroup Leader (in range)',R.U.filter(isT2L).length],['Member → Timothy (in range)',R.U.filter(isM2T).length],[],['Dgroup attendance (in range)'],['Meetings held',R.att.meetings],['Dgroups that met',R.att.met],['Members present',R.att.present],['Avg present per meeting',R.att.avg],['Member attendance %',R.att.rate+'%']];
+    const growth=[['Count','Start','End','Change'],...ks.map(k=>[nm(k),G.start[k],G.end[k],G.end[k]-G.start[k]]),[],['Period','New registrations',...D.sts,'Dgroups'],...G.buckets.map(b=>[b.label,b.added,...D.sts.map(s=>b.at[s]),b.at.dgroups])];
+    const ups=[['Date','Name','Hub','From','To','Upline'],...R.U.map(u=>[new Date(u.t).toLocaleDateString(),u.l.name,u.l.hub,u.from,u.to,uplineName(u.l)])];
+    const dg=[['Dgroup Type','Dgroups',...D.setups],...D.types.map(t=>{ const a=D.dgs.filter(r=>r.dgroupType===t); return [t,a.length,...D.setups.map(x=>a.filter(r=>r.meetingSetup===x).length)]; }),[],['Dgroup','Leader','Co-leader','Type','Setup','Schedule','Time','Declared members','Multiplier'],...D.dgs.slice().sort((a,b)=>cmpTxt(a.dgroupName,b.dgroupName)).map(l=>[l.dgroupName,l.name,l.spouseLeader?l.spouse:'',l.dgroupType,l.meetingSetup,(l.schedule||[]).join('; '),fmtTime(l.time),l.downlineCount,isMult(l)?'Yes':''])];
+    const min=[['Ministry','People','Members','Spouses'],...R.mins];
+    const gens=[['Generation','Total',...D.sts],...Object.keys(D.byGen).map(Number).sort((a,b)=>a-b).map(g=>[genLabel(g),D.byGen[g].length,...D.sts.map(s=>D.byGen[g].filter(r=>r.memberStatus===s).length)])];
+    const upl=[['Upline','Direct downlines',...D.sts,'Whole network','Multiplier'],...D.ups.map(x=>[x.l.name,x.k.length,...D.sts.map(s=>x.k.filter(r=>r.memberStatus===s).length),x.d.length,isMult(x.l)?'Yes':''])];
+    const mem=[['Hub','Name','Status','Multiplier','Generation','Upline','Civil Status','Spouse','Ministry',"Spouse's Ministry",'Dgroup','Registered'],...D.rows.slice().sort(nameSort).map(l=>[l.hub,l.name,l.memberStatus,isMult(l)?'Yes':'',genLabel(gen(l)),uplineName(l),l.status,l.spouse,(l.ministry||[]).join('; '),(l.spouseMinistry||[]).join('; '),l.dgroupName,new Date(l.createdAt).toLocaleDateString()])];
+    xlsxBook(XLSX,[['Summary',summary],['Growth',growth],['Upgrades',ups],['Dgroups',dg],['Ministry',min],['Generations',gens],['Uplines',upl],['Members',mem]],'Dgroup_Report_'+fileStamp()+'.xlsx');
+    logAct('Downloaded dashboard Excel report'); save();
+  }).catch(()=>{ toast('Excel library could not load (offline?) — downloading CSV instead'); dashCSV(); });
+}
+function dashPPT(){
+  toast('Preparing PowerPoint…');
+  loadLib('PptxGenJS').then(P=>{
+    const R=dashReport(), {D,G}=R, pp=new P(); pp.layout='LAYOUT_WIDE';
+    const IND='00416A', PMK='FF7518', GRY='677385', W=13.33;
+    const head=(sl,t,sub)=>{ sl.background={color:'F3F5F9'}; sl.addShape(pp.ShapeType.rect,{x:0,y:0,w:W,h:0.9,fill:{color:IND}}); sl.addText(t,{x:0.4,y:0.12,w:9.5,h:0.66,fontSize:24,bold:true,color:'FFFFFF',fontFace:'Arial'}); sl.addText(sub||R.scope+'  ·  '+R.range,{x:8.2,y:0.12,w:4.8,h:0.66,fontSize:11,color:'D6E4F0',align:'right',fontFace:'Arial'}); };
+    const tile=(sl,x,y,w,v,l,c)=>{ sl.addShape(pp.ShapeType.roundRect,{x,y,w,h:1.25,fill:{color:'FFFFFF'},line:{color:'D9DEE7'},rectRadius:0.08}); sl.addShape(pp.ShapeType.rect,{x,y,w,h:0.08,fill:{color:c||IND}}); sl.addText(String(v),{x,y:0.18+y,w,h:0.6,fontSize:30,bold:true,color:c||IND,align:'center',fontFace:'Arial'}); sl.addText(l,{x,y:y+0.78,w,h:0.38,fontSize:11,color:GRY,align:'center',fontFace:'Arial'}); };
+    const table=(sl,rows,o)=>{ const hdr=rows[0].map(t=>({text:String(t),options:{bold:true,color:'FFFFFF',fill:{color:IND}}})); sl.addTable([hdr,...rows.slice(1).map(r=>r.map(v=>({text:String(v??'')})))],Object.assign({x:0.5,y:1.2,w:W-1,fontSize:11,fontFace:'Arial',border:{type:'solid',color:'D9DEE7',pt:0.5},fill:{color:'FFFFFF'},autoPage:true,autoPageRepeatHeader:true,autoPageLineWeight:0.1},o||{})); };
+    const col=s=>stColor(s).replace('#','');
+    // 1 Title
+    let sl=pp.addSlide(); sl.background={color:IND};
+    sl.addText(settingsGet().title+' Report',{x:0.6,y:2.0,w:12,h:1,fontSize:40,bold:true,color:'FFFFFF',fontFace:'Arial'});
+    sl.addText(R.scope,{x:0.6,y:3.0,w:12,h:0.6,fontSize:22,color:PMK,fontFace:'Arial'});
+    sl.addText('Date range: '+R.range+'\nGenerated: '+new Date().toLocaleString(),{x:0.6,y:3.8,w:12,h:1,fontSize:14,color:'D6E4F0',fontFace:'Arial'});
+    // 2 Overview
+    sl=pp.addSlide(); head(sl,'Overview');
+    const tiles=[[D.dgs.length,'Total Dgroups',IND],[D.rows.length,'Total registered',IND],...D.sts.map(s=>[D.cnt(s),s,col(s)]),[R.mult.length,'Multipliers','8E44AD']];
+    tiles.forEach((t,i)=>tile(sl,0.5+(i%4)*3.1,1.3+Math.floor(i/4)*1.55,2.85,t[0],t[1],t[2]));
+    const ny=1.3+Math.ceil(tiles.length/4)*1.55+0.2;
+    sl.addText([{text:'Timothy → Dgroup Leader in range: ',options:{color:GRY}},{text:String(R.U.filter(isT2L).length),options:{bold:true,color:PMK}},{text:'     Member → Timothy: ',options:{color:GRY}},{text:String(R.U.filter(isM2T).length),options:{bold:true,color:'16A085'}}],{x:0.5,y:ny,w:12,h:0.5,fontSize:16,fontFace:'Arial'});
+    // 3 Member status chart
+    sl=pp.addSlide(); head(sl,'Dgroup Member Status');
+    sl.addChart(pp.ChartType.bar,[{name:'Members',labels:D.sts.slice().reverse(),values:D.sts.slice().reverse().map(D.cnt)}],{x:0.5,y:1.2,w:7.2,h:5.6,barDir:'bar',chartColors:D.sts.slice().reverse().map(col),showValue:true,dataLabelFontSize:12,catAxisLabelFontSize:13,valAxisHidden:true,valGridLine:{style:'none'},showLegend:false});
+    table(sl,[['Status','Count','%'],...D.sts.map(s=>[s,D.cnt(s),D.rows.length?Math.round(D.cnt(s)*100/D.rows.length)+'%':'0%']),['Total',D.rows.length,''],['Multipliers',R.mult.length,R.lead.length?Math.round(R.mult.length*100/R.lead.length)+'% of DLeaders':'']],{x:8,y:1.4,w:4.8});
+    // 4 Growth
+    sl=pp.addSlide(); head(sl,'Growth');
+    const ks=[...D.sts,'dgroups'], nm=k=>k==='dgroups'?'Dgroups':k;
+    if(G.buckets.length>1) sl.addChart(pp.ChartType.line,ks.map(k=>({name:nm(k),labels:G.buckets.map(b=>b.label.replace('Wk of ','')),values:G.buckets.map(b=>b.at[k])})),{x:0.4,y:1.1,w:7.6,h:5.8,chartColors:[...D.sts.map(col),IND],lineSize:2,showLegend:true,legendPos:'b',catAxisLabelFontSize:9,valAxisLabelFontSize:10});
+    table(sl,[['Count','Start','End','Change'],...[...ks,'total'].map(k=>[k==='total'?'Total registered':nm(k),G.start[k],G.end[k],(G.end[k]-G.start[k]>0?'+':'')+(G.end[k]-G.start[k])])],{x:8.3,y:1.4,w:4.6});
+    // 5 Upgrades
+    sl=pp.addSlide(); head(sl,'Upgrades: Timothy → Dgroup Leader');
+    const t2l=R.U.filter(isT2L), m2t=R.U.filter(isM2T);
+    tile(sl,0.5,1.2,3,t2l.length,'Timothy → Dgroup Leader',PMK); tile(sl,3.7,1.2,3,m2t.length,'Member → Timothy','16A085');
+    const ur=[['Date','Name','From','To','Upline'],...R.U.slice(0,40).map(u=>[new Date(u.t).toLocaleDateString(),u.l.name,u.from,u.to,uplineName(u.l)])];
+    if(R.U.length) table(sl,ur,{y:2.7,fontSize:10}); else sl.addText('No status changes in this date range.',{x:0.5,y:2.8,w:12,h:0.5,fontSize:14,color:GRY});
+    // 6 Dgroups
+    sl=pp.addSlide(); head(sl,'Dgroups — '+D.dgs.length+' total');
+    table(sl,[['Dgroup Type','Dgroups',...D.setups],...D.types.map(t=>{ const a=D.dgs.filter(r=>r.dgroupType===t); return [t,a.length,...D.setups.map(x=>a.filter(r=>r.meetingSetup===x).length)]; }),['All',D.dgs.length,...D.setups.map(x=>D.dgs.filter(r=>r.meetingSetup===x).length)]]);
+    // 7 Ministry
+    sl=pp.addSlide(); head(sl,'Ministry (members and spouses)');
+    if(R.mins.length) sl.addChart(pp.ChartType.bar,[{name:'People',labels:R.mins.map(m=>m[0]).reverse(),values:R.mins.map(m=>m[1]).reverse()}],{x:0.5,y:1.2,w:7.4,h:5.6,barDir:'bar',chartColors:['0A5A8F'],showValue:true,showLegend:false,valAxisHidden:true,valGridLine:{style:'none'},catAxisLabelFontSize:12});
+    table(sl,[['Ministry','People','Members','Spouses'],...R.mins],{x:8.2,y:1.4,w:4.7});
+    // 8 Generations + uplines
+    sl=pp.addSlide(); head(sl,'Generations');
+    table(sl,[['Generation','Total',...D.sts],...Object.keys(D.byGen).map(Number).sort((a,b)=>a-b).map(g=>[genLabel(g),D.byGen[g].length,...D.sts.map(s=>D.byGen[g].filter(r=>r.memberStatus===s).length)])]);
+    sl=pp.addSlide(); head(sl,'Top Uplines');
+    table(sl,[['Upline','Direct',...D.sts,'Whole network','Multiplier'],...D.ups.slice(0,15).map(x=>[x.l.name,x.k.length,...D.sts.map(s=>x.k.filter(r=>r.memberStatus===s).length),x.d.length,isMult(x.l)?'Yes':''])],{fontSize:10});
+    // 9 Attendance
+    sl=pp.addSlide(); head(sl,'Dgroup Meeting Attendance');
+    [[R.att.meetings,'Meetings held',IND],[R.att.met+' / '+D.dgs.length,'Dgroups that met',IND],[R.att.present,'Members present','1E8E5A'],[R.att.avg,'Avg present per meeting',IND],[R.att.rate+'%','Member attendance',R.att.rate>=75?'1E8E5A':R.att.rate>=50?'F39C12':'C0392B']].forEach((t,i)=>tile(sl,0.5+(i%3)*4.15,1.3+Math.floor(i/3)*1.55,3.9,t[0],t[1],t[2]));
+    return pp.writeFile({fileName:'Dgroup_Report_'+fileStamp()+'.pptx'});
+  }).then(()=>{ logAct('Downloaded dashboard PowerPoint report'); save(); toast('PowerPoint downloaded'); }).catch(e=>{ console.error(e); toast('PowerPoint could not be created — check your internet connection and try again'); });
+}
+
+/* ---------- Not-yet-registered upline: connect upward ---------- */
+function vupDowns(name){ return V().filter(l=>isRoot(l)&&norm(l.uplineText)===norm(name)).sort(nameSort); }
+function vupModal(name){
+  const reg=resolveUpline(name,null,myHub()); if(reg&&inScope(byId(reg.uplineId))){ detail(reg.uplineId); return; }
+  const dl=vupDowns(name);
+  _vup=name;
+  openModal(`<h3 style="margin-top:0;color:var(--ind)">${esc(name)}</h3><span class="badge">Not yet registered</span>
+  <p class="hint" style="margin-top:10px">Downlines waiting under this name: ${dl.map(l=>`<a href="#" data-view="${l.id}">${esc(l.name)}</a>`).join(', ')||'none'}</p>
+  <div class="card" style="margin:12px 0 0;background:#f8fafc"><h3>Quick add &amp; connect upward</h3>
+    <p class="hint">Creates a basic record for ${esc(name)} so you can link them to their own Dgroup Leader. Contact and Dgroup details can be completed later with Edit.</p>
+    <label class="f">Name</label><input type="text" id="vq_name" value="${esc(name)}">
+    <label class="f">Dgroup Member Status</label>
+    <select id="vq_st">${S.choices.memberStatus.items.map(s=>`<option ${isLeader(s)?'selected':''}>${esc(s)}</option>`).join('')}</select>
+    <label class="f">Name of Dgroup Leader (Upline) <span class="hint">— leave empty if top-level</span></label>
+    <input type="text" id="vq_up" list="uplist3" autocomplete="off"><datalist id="uplist3">${nameOptions(myHub()||(dl[0]||{}).hub)}</datalist>
+    <div class="errs" id="vq_err" style="margin-top:8px"></div>
+  </div>
+  <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn ghost" data-act="close">Close</button><button class="btn ghost" data-act="vfull">Full form</button><button class="btn pmk" data-act="vquick">Save &amp; connect</button></div>`);
+}
+let _vup='';
+function vupQuickSave(){
+  const name=$('#vq_name').value.trim().replace(/\s+/g,' '), st=$('#vq_st').value, up=$('#vq_up').value.trim().replace(/\s+/g,' '), err=$('#vq_err');
+  if(!name) return err.textContent='Name is required.';
+  const vh=myHub()||(vupDowns(_vup)[0]||{}).hub||S.choices.hub.items[0];
+  if(S.leaders.some(l=>l.hub===vh&&norm(l.name)===norm(name))) return err.textContent=`"${name}" is already registered.`;
+  if(up && norm(up)===norm(name)) return err.textContent='Upline cannot be the same person.';
+  if(up && vupDowns(name).some(l=>norm(l.name)===norm(up)||norm(l.spouse)===norm(up)||[...descendants(l.id)].some(id=>{const x=byId(id);return norm(x.name)===norm(up)||norm(x.spouse)===norm(up);})))
+    return err.textContent=`${up} is below ${name} in the tree, so they can't be the upline.`;
+  if(norm(name)!==norm(_vup)) vupDowns(_vup).forEach(l=>l.uplineText=name);
+  const now=Date.now(), r=resolveUpline(up,null,vh);
+  const rec={id:uid(),hub:vh,spouseMinistry:[],name,memberStatus:st,status:'',spouse:'',spouseLeader:false,children:[],contact:'',email:'',messenger:'',network:'',networkStatus:'',ministry:[],
+    dgroupName:'',dgroupType:'',meetingSetup:'',schedule:[],downlineCount:'',time:'',timeFlexible:false,
+    uplineId:r?r.uplineId:null,uplineUnder:r?r.uplineUnder:'L',uplineText:r?'':up,incomplete:true,source:'Admin (quick add)',
+    statusHistory:[{t:now,status:st}],createdAt:now,updatedAt:now};
+  S.leaders.push(rec); relink(); logAct(`Quick-added ${name}${up?' under '+up:''}`); save(); closeModal(); render();
+  toast(name+' added'+(up?' under '+uplineName(rec)+' ('+genLabel(gen(rec))+')':''));
+}
+
+/* ---------- Attendance: Dgroup meetings ---------- */
+const todayStr=()=>toLocalInput(new Date()).slice(0,10);
+const fmtD=d=>{ const x=new Date(d+'T00:00'); return isNaN(x)?d:x.toLocaleDateString('en',{weekday:'short',month:'short',day:'numeric',year:'numeric'}); };
+const daysAgo=d=>Math.round((new Date(todayStr()+'T00:00')-new Date(d+'T00:00'))/864e5);
+function dgroups(){ return V().filter(l=>isLeader(l.memberStatus)&&l.dgroupName).sort((a,b)=>cmpTxt(a.dgroupName,b.dgroupName)||nameSort(a,b)); }
+const mtgsOf=id=>S.att.meetings.filter(m=>m.dgId===id).sort((a,b)=>b.date.localeCompare(a.date));
+const leaderLbl=l=>esc(l.name)+(l.spouse&&l.spouseLeader?' &amp; '+esc(l.spouse):'');
+const MK={P:['Present','#1e8e5a'],A:['Absent','#c0392b'],E:['Excused','#f39c12']};
+const mkBadge=(m,who)=>m?`<span class="badge" style="background:${MK[m][1]};color:#fff">${who?esc(who)+': ':''}${MK[m][0]}</span>`:'';
+const rateCol=r=>r>=75?'#1e8e5a':r>=50?'#f39c12':'#c0392b';
+const mRate=m=>{ const t=(+m.mP||0)+(+m.mA||0)+(+m.mE||0); return t?Math.round((+m.mP||0)*100/t):0; };
+
+function attView(){
+  const subs=[['list','Dgroups'],['report','Attendance Report']];
+  const body=state.attSub==='report'?attReport():(state.dg&&byId(state.dg)?attDg(byId(state.dg)):attList());
+  return `<div class="subtabs">${subs.map(([k,v])=>`<button data-attsub="${k}" class="${state.attSub===k?'on':''}">${v}</button>`).join('')}</div>${body}`;
+}
+function attList(){
+  return `<div class="card noprint"><h2 style="margin-bottom:4px">Dgroup Meeting Attendance</h2><p class="hint" style="margin-top:0">Tap a Dgroup to record its meetings.</p>
+  <div class="row"><input type="text" class="grow" id="dq" placeholder="Search Dgroup or leader…" value="${esc(state.dq)}">
+  <select id="dt" style="width:auto"><option value="">All Dgroup types</option>${S.choices.dgroupType.items.map(i=>`<option ${state.dtF===i?'selected':''}>${esc(i)}</option>`).join('')}</select></div></div>
+  <div id="dglist">${dgListHTML()}</div>`;
+}
+function dgListHTML(){
+  const q=norm(state.dq), list=dgroups().filter(l=>(!state.dtF||l.dgroupType===state.dtF)&&(!q||norm(l.dgroupName+' '+l.name+' '+(l.spouse||'')).includes(q)));
+  if(!list.length) return `<div class="empty">No Dgroups found. Dgroups come from members registered as Dgroup Leader with a Dgroup Name.</div>`;
+  return `<p class="hint">${list.length} Dgroup${list.length>1?'s':''}</p>`+list.map(l=>{ const ms=mtgsOf(l.id), last=ms[0];
+    const ago=last?daysAgo(last.date):null, col=!last?'#c0392b':ago>30?'#f39c12':'#1e8e5a';
+    return `<div class="lcard" data-opendg="${l.id}" style="cursor:pointer;border-left:5px solid ${col}"><div class="nm">${esc(l.dgroupName)}</div>
+    <div class="meta">Dgroup Leader: <b>${leaderLbl(l)}</b><br>${esc(l.dgroupType)} · ${esc(l.meetingSetup)} · ${esc((l.schedule||[]).join(', '))}${timeText(l)?' · '+esc(timeText(l)):''}</div>
+    <div style="margin-top:6px"><span class="badge">${ms.length} meeting${ms.length===1?'':'s'}</span><span class="badge" style="background:${col};color:#fff">${last?'Last met '+esc(fmtD(last.date))+(ago===0?' (today)':' ('+ago+'d ago)'):'No meetings yet'}</span>${l.downlineCount!==''?`<span class="badge">${esc(l.downlineCount)} members</span>`:''}</div></div>`; }).join('');
+}
+function attDg(l){
+  const ms=mtgsOf(l.id), n=ms.length, avgP=n?Math.round(ms.reduce((s,m)=>s+(+m.mP||0),0)/n*10)/10:0;
+  const lp=n?Math.round(ms.filter(m=>m.leader==='P').length*100/n):0;
+  const tP=ms.reduce((s,m)=>s+(+m.mP||0),0), tAll=ms.reduce((s,m)=>s+(+m.mP||0)+(+m.mA||0)+(+m.mE||0),0), mr=tAll?Math.round(tP*100/tAll):0;
+  return `<div class="card"><div class="row"><button class="btn sm ghost" data-act="backdg">← Dgroups</button><div class="grow"><b style="color:var(--ind);font-size:17px">${esc(l.dgroupName)}</b><br><span class="hint">Dgroup Leader: ${leaderLbl(l)}</span></div></div>
+  <p class="hint" style="margin:8px 0 0">${esc(l.dgroupType)} · ${esc(l.meetingSetup)} · ${esc((l.schedule||[]).join(', '))}${timeText(l)?' · '+esc(timeText(l)):''} · Declared members: ${esc(l.downlineCount||'—')}</p>
+  <button class="btn pmk" style="width:100%;margin-top:12px" data-act="newmtg">+ Record Meeting</button></div>
+  <div class="stats"><div class="stat"><b>${n}</b><span>Times met</span></div><div class="stat"><b>${n?esc(fmtD(ms[0].date).replace(/^\w+, /,'')):'—'}</b><span>Last meeting</span></div><div class="stat"><b>${avgP}</b><span>Avg members present</span></div><div class="stat"><b style="color:${rateCol(mr)}">${mr}%</b><span>Member attendance</span></div><div class="stat"><b style="color:${rateCol(lp)}">${lp}%</b><span>Leader present</span></div></div>
+  <div class="card"><h3>Meetings</h3>${n?ms.map(m=>`<div class="citem" style="align-items:flex-start"><div class="t"><b>${esc(fmtD(m.date))}</b><br>${mkBadge(m.leader,l.name.split(' ')[0])}${l.spouse&&l.spouseLeader?mkBadge(m.spouse,l.spouse.split(' ')[0]):''}
+    <div class="u" style="font-size:12px;margin-top:4px">Members — Present <b>${+m.mP||0}</b> · Absent <b>${+m.mA||0}</b> · Excused <b>${+m.mE||0}</b> · <b style="color:${rateCol(mRate(m))}">${mRate(m)}%</b>${m.notes?'<br>📝 '+esc(m.notes):''}</div></div>
+    <button class="ib" data-editmtg="${m.id}" title="Edit">✎</button><button class="ib" data-delmtg="${m.id}" title="Delete">🗑</button></div>`).join(''):'<div class="hint">No meetings recorded yet. Tap <b>+ Record Meeting</b>.</div>'}</div>`;
+}
+function pae(name,val){ return `<div class="opts" style="grid-template-columns:repeat(3,1fr)">${Object.entries(MK).map(([k,[lbl]])=>`<label class="opt"><input type="radio" name="${name}" value="${k}" ${val===k?'checked':''}> ${lbl}</label>`).join('')}</div>`; }
+function mtgForm(l,m){
+  const co=l.spouse&&l.spouseLeader;
+  openModal(`<h3 style="margin-top:0;color:var(--ind)">${m?'Edit':'Record'} Meeting</h3><p class="hint" style="margin-top:-6px">${esc(l.dgroupName)}</p>
+  <form id="mform" data-id="${m?m.id:''}" data-dg="${l.id}">
+  <label class="f">Date of meeting <span class="req">*</span></label><input type="date" name="date" value="${esc(m?m.date:todayStr())}" max="${todayStr()}">
+  <label class="f">Dgroup Leader — ${esc(l.name)} <span class="req">*</span></label>${pae('leader',m?m.leader:'P')}
+  ${co?`<label class="f">Co-leader (spouse) — ${esc(l.spouse)} <span class="req">*</span></label>${pae('spouse',m?m.spouse:'P')}`:''}
+  <label class="f">Members <span class="hint">· declared: ${esc(l.downlineCount||'—')}</span></label>
+  <div class="opts" style="grid-template-columns:repeat(3,1fr)">${[['mP','Present'],['mA','Absent'],['mE','Excused']].map(([k,t])=>`<label><span class="hint">${t}</span><input type="number" name="${k}" min="0" inputmode="numeric" value="${m?esc(m[k]):(k==='mP'&&l.downlineCount!==''?esc(l.downlineCount):'0')}"></label>`).join('')}</div>
+  <p class="hint" id="mtot"></p>
+  <label class="f">Notes <span class="hint">(optional)</span></label><input type="text" name="notes" value="${esc(m?m.notes:'')}" placeholder="Topic, prayer items, follow-ups…">
+  <div class="errs" style="margin-top:10px"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:12px"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn pmk">Save</button></div></form>`);
+  mtot();
+}
+function mtot(){ const f=$('#mform'); if(!f) return; const l=byId(f.dataset.dg), t=['mP','mA','mE'].reduce((s,k)=>s+(+f[k].value||0),0), d=+l.downlineCount;
+  $('#mtot').innerHTML=`Total members marked: <b>${t}</b>${d>0&&t!==d?` <span style="color:#f39c12">(declared ${d} — check the numbers, or update the Dgroup's member count with Edit)</span>`:''}`; }
+function saveMtg(f){
+  const id=f.dataset.id, l=byId(f.dataset.dg), co=l.spouse&&l.spouseLeader, err=[];
+  const g=n=>{ const x=f.querySelector(`input[name="${n}"]:checked`); return x?x.value:''; };
+  const r={hub:l.hub,dgId:l.id,date:f.date.value,leader:g('leader'),spouse:co?g('spouse'):'',mP:f.mP.value===''?0:+f.mP.value,mA:f.mA.value===''?0:+f.mA.value,mE:f.mE.value===''?0:+f.mE.value,notes:f.notes.value.trim()};
+  if(!r.date) err.push('Date of meeting is required.'); else if(r.date>todayStr()) err.push('Date cannot be in the future.');
+  if(!r.leader) err.push('Mark the Dgroup Leader as Present, Absent or Excused.');
+  if(co&&!r.spouse) err.push('Mark the co-leader as Present, Absent or Excused.');
+  if([r.mP,r.mA,r.mE].some(v=>isNaN(v)||v<0||!Number.isInteger(v))) err.push('Member counts must be whole numbers, 0 or more.');
+  if(S.att.meetings.some(m=>m.dgId===l.id&&m.date===r.date&&m.id!==id)) err.push('A meeting on this date is already recorded for this Dgroup — edit that one instead.');
+  if(err.length){ f.querySelector('.errs').innerHTML=err.join('<br>'); return; }
+  if(id){ Object.assign(S.att.meetings.find(m=>m.id===id),r,{updatedAt:Date.now()}); logAct(`Edited meeting: ${l.dgroupName} ${r.date}`); }
+  else { S.att.meetings.push({id:uid(),...r,createdAt:Date.now()}); logAct(`Recorded meeting: ${l.dgroupName} ${r.date}`); }
+  save(); closeModal(); render(); toast('Meeting saved');
+}
+/* Report dashboard */
+function attRepData(){
+  if(!state.rFrom){ const r=presetDates('3m'); state.rFrom=r.from.slice(0,10); state.rTo=r.to.slice(0,10); state.rPreset='3m'; }
+  const from=state.rFrom, to=state.rTo;
+  const net=state.rNet&&byId(state.rNet)?new Set([state.rNet,...descendants(state.rNet)]):null;
+  const dgs=dgroups().filter(l=>(!state.rType||l.dgroupType===state.rType)&&(!net||net.has(l.id)));
+  const ids=new Set(dgs.map(l=>l.id));
+  const mts=S.att.meetings.filter(m=>ids.has(m.dgId)&&m.date>=from&&m.date<=to);
+  const rows=dgs.map(l=>{ const a=mts.filter(m=>m.dgId===l.id), all=mtgsOf(l.id);
+    const P=a.reduce((s,m)=>s+m.mP,0), A=a.reduce((s,m)=>s+m.mA,0), E=a.reduce((s,m)=>s+m.mE,0);
+    return {l,n:a.length,last:all[0]?all[0].date:'',lP:a.filter(m=>m.leader==='P').length,lA:a.filter(m=>m.leader==='A').length,lE:a.filter(m=>m.leader==='E').length,P,A,E,avg:a.length?Math.round(P/a.length*10)/10:0,rate:(P+A+E)?Math.round(P*100/(P+A+E)):0}; });
+  const so=state.rSort||'name';
+  rows.sort((x,y)=>so==='most'?y.n-x.n:so==='least'?x.n-y.n:so==='low'?x.rate-y.rate:x.l.dgroupName.localeCompare(y.l.dgroupName));
+  // periods
+  const days=(new Date(to)-new Date(from))/864e5, gran=days<=31?'day':days<=184?'week':'month', per=[];
+  let c=new Date(from+'T00:00'); if(gran==='week') c.setDate(c.getDate()-c.getDay()); if(gran==='month') c=new Date(c.getFullYear(),c.getMonth(),1);
+  const ds=d=>toLocalInput(d).slice(0,10);
+  while(ds(c)<=to && per.length<400){ const n=new Date(c); if(gran==='day') n.setDate(n.getDate()+1); else if(gran==='week') n.setDate(n.getDate()+7); else n.setMonth(n.getMonth()+1);
+    const e=new Date(n); e.setDate(e.getDate()-1); const s1=ds(c)<from?from:ds(c), e1=ds(e)>to?to:ds(e), a=mts.filter(m=>m.date>=s1&&m.date<=e1);
+    per.push({label:gran==='month'?c.toLocaleString('en',{month:'short',year:'2-digit'}):c.toLocaleDateString('en',{month:'short',day:'numeric'}),n:a.length,P:a.reduce((s,m)=>s+m.mP,0),dg:new Set(a.map(m=>m.dgId)).size}); c=n; }
+  return {dgs,mts,rows,per,gran};
+}
+function attReport(){
+  const D=attRepData(), M=D.mts.length, P=D.mts.reduce((s,m)=>s+m.mP,0), A=D.mts.reduce((s,m)=>s+m.mA,0), E=D.mts.reduce((s,m)=>s+m.mE,0);
+  const active=D.rows.filter(r=>r.n).length, lP=D.mts.filter(m=>m.leader==='P').length, lr=M?Math.round(lP*100/M):0, mr=(P+A+E)?Math.round(P*100/(P+A+E)):0;
+  const pre=[['month','This month'],['3m','Last 3 months'],['year','This year'],['all','All time']];
+  const notMet=D.rows.filter(r=>!r.n), stale=D.rows.filter(r=>r.n&&r.last&&daysAgo(r.last)>30), lAbs=D.rows.filter(r=>r.lA>=2);
+  const mx=Math.max(1,...D.per.map(p=>p.P)), W=Math.max(320,D.per.length*34+20);
+  const chart=D.per.length?`<div class="tw"><svg viewBox="0 0 ${W} 190" style="width:100%;min-width:${Math.min(W,640)}px">${D.per.map((p,i)=>{ const x=i*34+10, h=Math.round(p.P*130/mx); return `<rect x="${x}" y="${150-h}" width="22" height="${h}" rx="3" fill="#0a5a8f"/><text x="${x+11}" y="${145-h}" font-size="10" text-anchor="middle" fill="#1d2733">${p.P||''}</text><text x="${x+11}" y="166" font-size="9" text-anchor="middle" fill="#677385">${esc(p.label)}</text><text x="${x+11}" y="182" font-size="9" text-anchor="middle" fill="#FF7518">${p.n?p.n+'m':''}</text>`; }).join('')}</svg></div><p class="hint">Bars: members present per ${D.gran}. Orange: number of meetings (m).</p>`:'';
+  return `<div class="card noprint"><div class="row"><label class="grow" style="min-width:150px"><span class="hint">From</span><input type="date" id="rf" value="${esc(state.rFrom)}"></label><label class="grow" style="min-width:150px"><span class="hint">To</span><input type="date" id="rt" value="${esc(state.rTo)}"></label></div>
+  <div class="row" style="margin:8px 0">${pre.map(([k,v])=>`<button class="btn sm ${state.rPreset===k?'':'ghost'}" data-rp="${k}">${v}</button>`).join('')}</div>
+  <div class="row"><select id="rty" class="grow"><option value="">All Dgroup types</option>${S.choices.dgroupType.items.map(t=>`<option ${state.rType===t?'selected':''}>${esc(t)}</option>`).join('')}</select>
+  <select id="rnet" class="grow"><option value="">All networks</option>${V().filter(l=>kidsV(l.id).length).sort(nameSort).map(l=>`<option value="${l.id}" ${state.rNet===l.id?'selected':''}>Network of: ${esc(l.name)}</option>`).join('')}</select></div>
+  <div class="row" style="margin-top:8px"><button class="btn sm ghost" data-act="attcsv">Export CSV</button><button class="btn sm ghost" data-act="print">Print</button></div></div>
+  <div class="stats"><div class="stat"><b>${D.dgs.length}</b><span>Total Dgroups</span></div><div class="stat"><b>${active}</b><span>Dgroups that met · ${D.dgs.length?Math.round(active*100/D.dgs.length):0}%</span></div><div class="stat"><b>${M}</b><span>Meetings held</span></div>
+  <div class="stat"><b>${P}</b><span>Total members present</span></div><div class="stat"><b>${M?Math.round(P/M*10)/10:0}</b><span>Avg present per meeting</span></div>
+  <div class="stat"><b style="color:${rateCol(mr)}">${mr}%</b><span>Member attendance</span></div><div class="stat"><b style="color:${rateCol(lr)}">${lr}%</b><span>DLeader present</span></div></div>
+  <div class="card"><h3>Members: Present / Absent / Excused</h3>${[['Present',P,'#1e8e5a'],['Absent',A,'#c0392b'],['Excused',E,'#f39c12']].map(([t,v,cl])=>`<div class="bar"><div class="lb">${t}</div><div class="tr"><div class="fl" style="width:${(P+A+E)?v*100/(P+A+E):0}%;background:${cl}"></div></div><div class="v">${v} <span class="hint">${(P+A+E)?Math.round(v*100/(P+A+E)):0}%</span></div></div>`).join('')}
+  <div class="bar" style="margin-top:12px"><div class="lb">DLeader present</div><div class="tr"><div class="fl" style="width:${lr}%;background:${rateCol(lr)}"></div></div><div class="v">${lP}/${M}</div></div></div>
+  <div class="card"><h3>Trend</h3>${chart||'<div class="hint">No meetings in this range.</div>'}</div>
+  <div class="card"><div class="row"><h3 class="grow" style="margin:0">Per Dgroup</h3><select id="rso" style="width:auto"><option value="name">Sort: Dgroup name</option><option value="most" ${state.rSort==='most'?'selected':''}>Most meetings</option><option value="least" ${state.rSort==='least'?'selected':''}>Fewest meetings</option><option value="low" ${state.rSort==='low'?'selected':''}>Lowest attendance</option></select></div>
+  <div class="tw" style="margin-top:8px"><table class="rep"><tr><th>Dgroup</th><th>Met</th><th>Last met</th><th>DL P/A/E</th><th>Members P/A/E</th><th>Avg</th><th>Rate</th></tr>
+  ${D.rows.map(r=>`<tr><td><a href="#" data-gotodg="${r.l.id}"><b>${esc(r.l.dgroupName)}</b></a><br><span class="hint">${leaderLbl(r.l)}</span></td><td><b>${r.n}</b></td><td>${r.last?esc(new Date(r.last+'T00:00').toLocaleDateString('en',{month:'short',day:'numeric'})):'—'}</td><td>${r.lP}/${r.lA}/${r.lE}</td><td>${r.P}/${r.A}/${r.E}</td><td>${r.avg}</td><td><b style="color:${rateCol(r.rate)}">${r.n?r.rate+'%':'—'}</b></td></tr>`).join('')}</table></div></div>
+  <div class="card"><h3>Needs Follow-up</h3>
+  ${notMet.length?`<p style="margin:6px 0 2px"><b style="color:#c0392b">No meeting in this range (${notMet.length})</b></p>${notMet.map(r=>`<div class="citem"><div class="t"><a href="#" data-gotodg="${r.l.id}">${esc(r.l.dgroupName)}</a> <span class="u">· ${leaderLbl(r.l)}${r.last?' · last met '+esc(fmtD(r.last)):' · never recorded'}</span></div></div>`).join('')}`:''}
+  ${stale.length?`<p style="margin:10px 0 2px"><b style="color:#f39c12">Not met in the last 30 days (${stale.length})</b></p>${stale.map(r=>`<div class="citem"><div class="t"><a href="#" data-gotodg="${r.l.id}">${esc(r.l.dgroupName)}</a> <span class="u">· last met ${esc(fmtD(r.last))} (${daysAgo(r.last)} days ago)</span></div></div>`).join('')}`:''}
+  ${lAbs.length?`<p style="margin:10px 0 2px"><b style="color:#c0392b">DLeader absent 2+ times (${lAbs.length})</b></p>${lAbs.map(r=>`<div class="citem"><div class="t"><a href="#" data-gotodg="${r.l.id}">${esc(r.l.dgroupName)}</a> <span class="u">· ${esc(r.l.name)} absent ${r.lA} of ${r.n}</span></div></div>`).join('')}`:''}
+  ${!notMet.length&&!stale.length&&!lAbs.length?'<div class="hint">All Dgroups are meeting regularly. 🙌</div>':''}</div>`;
+}
+function attCSV(){
+  const D=attRepData(), q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+  const out=[['Dgroup Meeting Attendance Report',state.rFrom+' to '+state.rTo,state.rType||'All Dgroup types',state.rNet?'Network of '+byId(state.rNet).name:'All networks'],[],
+    ['Dgroup','Dgroup Leader','Co-leader','Type','Meetings','Last met','DL Present','DL Absent','DL Excused','Members Present','Members Absent','Members Excused','Avg present','Attendance %']];
+  D.rows.forEach(r=>out.push([r.l.dgroupName,r.l.name,r.l.spouseLeader?r.l.spouse:'',r.l.dgroupType,r.n,r.last,r.lP,r.lA,r.lE,r.P,r.A,r.E,r.avg,r.n?r.rate+'%':'']));
+  out.push([],['Date','Dgroup','Dgroup Leader','DL','Co-leader','Members Present','Members Absent','Members Excused','Notes']);
+  D.mts.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(m=>{ const l=byId(m.dgId); out.push([m.date,l.dgroupName,l.name,MK[m.leader]?MK[m.leader][0]:'',m.spouse?MK[m.spouse][0]:'',m.mP,m.mA,m.mE,m.notes]); });
+  download('Dgroup_Attendance_'+todayStr()+'.csv','﻿'+out.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv');
+}
+
+function settingsView(){
+  return appearanceView()+`<div class="card"><h3>Main Menu link (Home button)</h3><p class="hint">The Home button at the top opens this address. Use your consolidated Main Menu site, e.g. https://your-main-menu.netlify.app — or "/" for the home page of this same site.</p>
+  <input type="text" id="homeUrl" value="${esc(S.settings.homeUrl)}" placeholder="https://…"><div class="row" style="margin-top:10px"><button class="btn" data-act="savehome">Save</button></div></div>`;
+}
+
+/* ---------- Appearance: theme, title, header banner ---------- */
+const THEMES=[
+  ['ccf','CCF Indigo','#00416A','#0a5a8f','#FF7518','#f3f5f9'],
+  ['ocean','Ocean Teal','#0E5E6F','#13808F','#F2A541','#f1f7f8'],
+  ['forest','Forest Green','#1E5631','#2E7D46','#E9B44C','#f2f6f2'],
+  ['royal','Royal Purple','#4B2C82','#6A44B0','#F4B942','#f5f3fa'],
+  ['crimson','Crimson','#8B1E3F','#B0325A','#F3A712','#faf3f5'],
+  ['charcoal','Charcoal','#2F3640','#485460','#00A8A8','#f3f4f6'],
+  ['sunset','Sunset','#B33F1E','#D9582B','#2A6F97','#fbf4f1'],
+  ['navy','Navy & Gold','#14213D','#24365E','#FCA311','#f3f4f8'],
+  ['rose','Rose','#9D3C5C','#C25A7C','#5C9EAD','#fbf3f6'],
+  ['emerald','Emerald','#006D5B','#00876F','#FF6F59','#f0f8f6'],
+  ['earth','Earth Brown','#5D4037','#7B5B4F','#8BC34A','#f7f4f2'],
+  ['sky','Sky Blue','#1565C0','#1E88E5','#FFB300','#f2f7fd']];
+const HEIGHTS={compact:'auto',normal:'120px',tall:'190px'};
+function settingsGet(){ const st=S.settings; st.theme=st.theme||'ccf'; st.title=st.title||'CCF Dgroup Registry'; st.subtitle=st.subtitle===undefined?'Dgroup Upline & Downline Family Tree':st.subtitle; st.banners=st.banners||{}; return st; }
+function bannerKey(){ return myHub()||'*'; }
+function bannerFor(){ const st=settingsGet(); return st.banners[myHub()||'*']||st.banners['*']||{}; }
+function applyAppearance(){
+  const st=settingsGet(), t=THEMES.find(x=>x[0]===st.theme)||THEMES[0], r=document.documentElement.style;
+  r.setProperty('--ind',t[2]); r.setProperty('--ind2',t[3]); r.setProperty('--pmk',t[4]); r.setProperty('--bg',t[5]);
+  $('#appTitle').textContent=st.title; $('#appSub').textContent=st.subtitle; $('#appSub').style.display=st.subtitle?'block':'none';
+  document.title=st.title;
+  const bn=bannerFor(), h=$('header'), dark=(bn.dark===undefined?45:bn.dark)/100;
+  h.style.backgroundImage = bn.img ? `linear-gradient(rgba(0,0,0,${dark}),rgba(0,0,0,${dark})), url(${bn.img})` : '';
+  h.style.backgroundSize='cover'; h.style.backgroundPosition='center '+(bn.pos||'center');
+  h.style.minHeight=HEIGHTS[bn.height||'compact']||'auto';
+  h.style.backgroundColor=bn.color||'';
+  $('#appTag').textContent=bn.tag||''; $('#appTag').style.display=bn.tag?'block':'none';
+}
+function appearanceView(){
+  const st=settingsGet(), bn=bannerFor(), su=me.super, hubLbl=myHub()||'All hubs (default)';
+  return `${su?`<div class="card"><h3>Theme <span class="badge dl">Super User</span></h3><p class="hint">Changes the colors of the whole app for everyone on this device.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px">${THEMES.map(t=>`<button class="btn" data-theme="${t[0]}" style="background:#fff;color:var(--txt);border:2px solid ${st.theme===t[0]?t[4]:'#d9dee7'};text-align:left;padding:8px">
+    <div style="display:flex;height:22px;border-radius:5px;overflow:hidden;margin-bottom:6px"><span style="flex:3;background:${t[2]}"></span><span style="flex:2;background:${t[3]}"></span><span style="flex:1;background:${t[4]}"></span></div>
+    <span style="font-size:13px">${esc(t[1])}${st.theme===t[0]?' ✓':''}</span></button>`).join('')}</div></div>
+  <div class="card"><h3>App Title <span class="badge dl">Super User</span></h3>
+    <label class="f">Title</label><input type="text" id="setTitle" value="${esc(st.title)}" maxlength="60">
+    <label class="f">Subtitle <span class="hint">(optional)</span></label><input type="text" id="setSub" value="${esc(st.subtitle)}" maxlength="80">
+    <div class="row" style="margin-top:10px"><button class="btn" data-act="savetitle">Save title</button><button class="btn ghost" data-act="resettitle">Reset to default</button></div></div>`:''}
+  <div class="card"><h3>Header Banner</h3><p class="hint">Applies to: <b>${esc(hubLbl)}</b>${su?'. Use "Viewing hub" above to set a different banner for each hub; the All hubs banner is the default (and shows on the sign-in page).':'.'}</p>
+    <label class="f">Banner image <span class="hint">(JPG/PNG — resized automatically)</span></label>
+    ${bn.img?`<div style="height:90px;border-radius:8px;background:linear-gradient(rgba(0,0,0,${(bn.dark===undefined?45:bn.dark)/100}),rgba(0,0,0,${(bn.dark===undefined?45:bn.dark)/100})),url(${bn.img}) center ${bn.pos||'center'}/cover;margin-bottom:8px"></div>`:''}
+    <div class="row"><label class="btn sm" style="display:inline-block">${bn.img?'Change image':'Upload image'}<input type="file" id="bnfile" accept="image/*" hidden></label>${bn.img?'<button class="btn sm red" data-act="bnremove">Remove image</button>':''}</div>
+    <label class="f">Darken image for readable text: <b id="bndv">${bn.dark===undefined?45:bn.dark}%</b></label><input type="range" id="bndark" min="0" max="80" step="5" value="${bn.dark===undefined?45:bn.dark}" style="width:100%">
+    <div class="row" style="margin-top:6px"><label class="grow"><span class="hint">Height</span><select id="bnh">${[['compact','Compact'],['normal','Normal'],['tall','Tall']].map(([k,v])=>`<option value="${k}" ${(bn.height||'compact')===k?'selected':''}>${v}</option>`).join('')}</select></label>
+    <label class="grow"><span class="hint">Image focus</span><select id="bnpos">${[['top','Top'],['center','Center'],['bottom','Bottom']].map(([k,v])=>`<option value="${k}" ${(bn.pos||'center')===k?'selected':''}>${v}</option>`).join('')}</select></label>
+    <label class="grow"><span class="hint">Background color (no image)</span><input type="color" id="bncolor" value="${esc(bn.color||getComputedStyle(document.documentElement).getPropertyValue('--ind').trim()||'#00416A')}" style="height:40px;padding:2px"></label></div>
+    <label class="f">Banner message <span class="hint">(optional, e.g. a verse or event)</span></label><input type="text" id="bntag" value="${esc(bn.tag||'')}" maxlength="100">
+    <div class="row" style="margin-top:10px"><button class="btn" data-act="bnsave">Save banner</button><button class="btn ghost" data-act="bnreset">Reset banner</button></div></div>`;
+}
+function bannerEdit(fn){ const st=settingsGet(), k=bannerKey(); st.banners[k]=Object.assign({},st.banners[k]||{}); fn(st.banners[k]); save(); applyAppearance(); }
+function loadBannerImage(file){
+  if(!/^image\//.test(file.type)) return toast('Please choose an image file');
+  const rd=new FileReader(); rd.onload=()=>{ const im=new Image(); im.onload=()=>{
+    const W=Math.min(1600,im.width), H=Math.round(im.height*W/im.width), c=document.createElement('canvas'); c.width=W; c.height=H;
+    c.getContext('2d').drawImage(im,0,0,W,H); let q=0.75, url=c.toDataURL('image/jpeg',q); while(url.length>450000&&q>0.35){ q-=0.1; url=c.toDataURL('image/jpeg',q); }
+    try{ bannerEdit(b=>{ b.img=url; if(b.dark===undefined) b.dark=45; if(!b.height) b.height='normal'; }); logAct('Changed header banner image ('+(myHub()||'All hubs')+')'); save(); render(); toast('Banner image saved'); }
+    catch(e){ toast('Image too large to save — try a smaller one'); }
+  }; im.onerror=()=>toast('Could not read that image'); im.src=rd.result; }; rd.readAsDataURL(file);
+}
+
+/* ---------- Mass Upload ---------- */
+const TPL_COLS=[
+  ['hub','Hub (Satellite)'],['memberStatus','Member Status'],['name','Name (First & Family Name)'],['upline','Dgroup Leader (Upline)'],
+  ['status','Civil Status'],['spouse','Spouse Name'],['spouseLeader','Spouse is DLeader (Yes/No)'],['spouseMinistry',"Spouse's Ministry (separate with ;)"],
+  ['children','Children (separate with ;)'],['contact','Contact Number'],['email','Email'],['messenger','Name in Messenger'],
+  ['ministry','Ministry (separate with ;)'],['dgroupName','Dgroup Name'],['dgroupType','Dgroup Type'],['meetingSetup','Meeting Setup'],
+  ['schedule','Dgroup Schedule (separate with ;)'],['downlineCount','Number of Downline Members'],['time','Time (e.g. 7:00 PM)'],['timeFlexible','Flexible Time (Yes/No)'],['multiplier','Multiplier (Yes/No)']];
+const tplHeader=()=>TPL_COLS.map(c=>c[1]);
+const tplExample=()=>[
+  [myHub()||S.choices.hub.items[0],'Dgroup Leader','Juan Dela Cruz','Timothy Mandapat','MARRIED','Maria Dela Cruz','Yes','WELCOME','Ana Dela Cruz; Ben Dela Cruz','0917 123 4567','juan@example.com','Juan Dela Cruz','HOST','Dela Cruz Couples','COUPLES','Face to face','Friday','6','7:00 PM','No','No'],
+  [myHub()||S.choices.hub.items[0],'Dgroup Member','Pedro Santos','Juan Dela Cruz','SINGLE','','','','','','pedro@example.com','','','','','','','','','','']];
+function tplChoices(){ const ks=['hub','memberStatus','civilStatus','ministry','dgroupType','meetingSetup','schedule']; const lists=ks.map(k=>S.choices[k].items); const n=Math.max(...lists.map(l=>l.length));
+  return [['Hub (Satellite)','Member Status','Civil Status','Ministry','Dgroup Type','Meeting Setup','Dgroup Schedule'],...Array.from({length:n},(_,i)=>lists.map(l=>l[i]||''))]; }
+function downloadTemplate(){
+  const notes=[['How to use this template'],['1. Fill in one member per row on the "Members" sheet. Keep the header row as it is.'],['2. Required for everyone: Hub, Member Status, Name, Civil Status, Email. Dgroup Leader (Upline) is required for Timothies and Members.'],['3. Dgroup Leaders also need: Dgroup Name, Dgroup Type, Meeting Setup, Dgroup Schedule, Number of Downline Members, and Time (or Flexible Time = Yes).'],['4. Use the exact choices on the "Choices" sheet. Separate several values with a semicolon ( ; ).'],['5. Uplines can be people already registered or people in the same file — they are linked automatically by name.'],['6. Save, then in the app go to Members → Mass Upload and pick the file. You will see a preview before anything is saved.']];
+  loadLib('XLSX').then(XLSX=>{ xlsxBook(XLSX,[['Members',[tplHeader()]],['Example',[tplHeader(),...tplExample()]],['Choices',tplChoices()],['Instructions',notes]],'Dgroup_Member_Upload_Template.xlsx'); toast('Template downloaded'); })
+  .catch(()=>{ const csv=[tplHeader()].map(r=>r.map(v=>`"${v.replace(/"/g,'""')}"`).join(',')).join('\r\n'); download('Dgroup_Member_Upload_Template.csv','\ufeff'+csv,'text/csv'); toast('Excel library could not load — CSV template downloaded instead'); });
+}
+function parseCSV(t){
+  t=t.replace(/^\ufeff/,''); const rows=[]; let row=[], f='', q=false;
+  for(let i=0;i<t.length;i++){ const c=t[i];
+    if(q){ if(c==='"'){ if(t[i+1]==='"'){ f+='"'; i++; } else q=false; } else f+=c; }
+    else if(c==='"') q=true; else if(c===','){ row.push(f); f=''; } else if(c==='\n'||c==='\r'){ if(c==='\r'&&t[i+1]==='\n') i++; row.push(f); rows.push(row); row=[]; f=''; } else f+=c; }
+  if(f!==''||row.length){ row.push(f); rows.push(row); }
+  return rows;
+}
+const hk=s=>String(s||'').toLowerCase().replace(/\(.*?\)/g,'').replace(/[^a-z]/g,'');
+const yes=v=>/^(y|yes|true|1|oo)$/i.test(String(v||'').trim());
+const splitList=v=>String(v||'').split(/[;\n]/).map(x=>x.trim()).filter(Boolean);
+function parseTimeTxt(v){ v=String(v||'').trim(); if(!v) return '';
+  if(/^\d*\.\d+$/.test(v)){ const m=Math.round(parseFloat(v)*1440); return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0'); }
+  const m=v.match(/^(\d{1,2})(?::(\d{2}))?(?::\d{2})?\s*([ap])?\.?m?\.?$/i); if(!m) return null;
+  let h=+m[1], mi=+(m[2]||0); if(m[3]){ const pm=/p/i.test(m[3]); if(h===12) h=pm?12:0; else if(pm) h+=12; } if(h>23||mi>59) return null;
+  return String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0'); }
+function pickChoice(key,v,err,label){ v=String(v||'').trim(); if(!v) return ''; const c=S.choices[key]; const m=c.items.find(x=>norm(x)===norm(v)); if(m) return m; if(c.allowOther) return v; err.push(`${label}: "${v}" is not a valid choice`); return v; }
+function pickList(key,v,err,label){ return splitList(v).map(x=>pickChoice(key,x,err,label)); }
+function uploadRows(aoa){
+  aoa=aoa.filter(r=>r.some(c=>String(c??'').trim()!==''));
+  if(!aoa.length) return {err:'The file is empty.'};
+  const head=aoa[0].map(hk), idx={};
+  TPL_COLS.forEach(([k,l])=>{ const i=head.indexOf(hk(l)); if(i>=0) idx[k]=i; });
+  if(idx.name===undefined) return {err:'Could not find the "Name" column. Please use the Mass Upload Template.'};
+  const seen=new Set(), out=[];
+  aoa.slice(1).forEach((row,ri)=>{
+    const g=k=>idx[k]===undefined?'':String(row[idx[k]]??'').trim().replace(/\s+/g,' ');
+    const e=[]; const fixedHub=canAllHubs()?'':me.hub;
+    let hub=pickChoice('hub',g('hub')||fixedHub||myHub(),e,'Hub');
+    if(fixedHub && hub!==fixedHub) e.push(`Hub must be ${fixedHub} (your assigned hub)`);
+    const memberStatus=pickChoice('memberStatus',g('memberStatus'),e,'Member Status'), lead=isLeader(memberStatus);
+    const status=pickChoice('civilStatus',g('status'),e,'Civil Status'), married=isMarried(status);
+    const tm=parseTimeTxt(g('time')); if(tm===null) e.push(`Time "${g('time')}" not understood (use e.g. 7:00 PM)`);
+    const r={hub,memberStatus,name:g('name'),uplineInput:g('upline'),status,spouse:married?g('spouse'):'',spouseLeader:married&&yes(g('spouseLeader')),
+      spouseMinistry:married?pickList('ministry',g('spouseMinistry'),e,'Spouse Ministry'):[],children:splitList(g('children')),contact:g('contact'),email:g('email'),messenger:g('messenger'),
+      ministry:pickList('ministry',g('ministry'),e,'Ministry'),multiplier:lead&&yes(g('multiplier')),
+      dgroupName:lead?g('dgroupName'):'',dgroupType:lead?pickChoice('dgroupType',g('dgroupType'),e,'Dgroup Type'):'',meetingSetup:lead?pickChoice('meetingSetup',g('meetingSetup'),e,'Meeting Setup'):'',
+      schedule:lead?pickList('schedule',g('schedule'),e,'Schedule'):[],downlineCount:lead?g('downlineCount'):'',time:lead?(tm||''):'',timeFlexible:lead&&yes(g('timeFlexible'))};
+    e.push(...validate(r,null).filter(x=>!/already registered/.test(x)));
+    const key=hub+'|'+norm(r.name); let dup='';
+    if(r.name && S.leaders.some(l=>l.hub===hub&&norm(l.name)===norm(r.name))) dup='Already registered — skipped';
+    else if(r.name && seen.has(key)) dup='Duplicate name in this file — skipped';
+    seen.add(key);
+    out.push({row:ri+2,r,errs:[...new Set(e)],dup});
+  });
+  return {rows:out};
+}
+let _up=null;
+function uploadModal(){
+  _up=null;
+  openModal(`<h3 style="margin-top:0;color:var(--ind)">Mass Upload Members</h3>
+  <p class="hint">1. Download the template and fill in one member per row.<br>2. Pick the saved file (.xlsx or .csv). You'll see a preview first — nothing is saved until you tap Import.</p>
+  <div class="row"><button class="btn sm ghost" data-act="tpl">⬇ Download Template</button>
+  <label class="btn sm" style="display:inline-block">Choose file…<input type="file" id="upfile" accept=".xlsx,.xls,.csv" hidden></label></div>
+  <div id="upprev" style="margin-top:12px"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn ghost" data-act="close">Close</button><button class="btn pmk" data-act="doimport" id="impbtn" disabled>Import</button></div>`);
+}
+function readUpload(file){
+  const box=$('#upprev'); box.innerHTML='<p class="hint">Reading file…</p>';
+  const done=aoa=>{ const res=uploadRows(aoa); if(res.err){ box.innerHTML=`<div class="errs" style="padding:10px">${esc(res.err)}</div>`; return; } _up=res.rows; showPreview(); };
+  if(/\.csv$/i.test(file.name)){ const rd=new FileReader(); rd.onload=()=>done(parseCSV(rd.result)); rd.readAsText(file); return; }
+  loadLib('XLSX').then(XLSX=>{ const rd=new FileReader(); rd.onload=()=>{ try{ const wb=XLSX.read(new Uint8Array(rd.result),{type:'array'}); const nm=wb.SheetNames.find(n=>/member/i.test(n))||wb.SheetNames[0]; done(XLSX.utils.sheet_to_json(wb.Sheets[nm],{header:1,defval:'',raw:false})); }catch(e){ box.innerHTML=`<div class="errs" style="padding:10px">Could not read this Excel file: ${esc(e.message)}</div>`; } }; rd.readAsArrayBuffer(file); })
+  .catch(()=>{ box.innerHTML='<div class="errs" style="padding:10px">The Excel reader could not load (no internet?). Save the sheet as CSV and upload the .csv file instead.</div>'; });
+}
+function showPreview(){
+  const ok=_up.filter(x=>!x.errs.length&&!x.dup), bad=_up.filter(x=>x.errs.length&&!x.dup), dup=_up.filter(x=>x.dup);
+  $('#upprev').innerHTML=`<div class="stats" style="margin-bottom:8px"><div class="stat"><b style="color:#1e8e5a">${ok.length}</b><span>Ready to import</span></div><div class="stat"><b style="color:#c0392b">${bad.length}</b><span>With errors</span></div><div class="stat"><b>${dup.length}</b><span>Skipped</span></div></div>
+  <div class="tw" style="max-height:45vh;overflow:auto"><table class="rep"><tr><th>Row</th><th>Name</th><th>Status</th><th>Upline</th><th>Result</th></tr>
+  ${_up.map(x=>`<tr><td>${x.row}</td><td style="text-align:left">${esc(x.r.name||'—')}</td><td>${esc(x.r.memberStatus)}</td><td>${esc(x.r.uplineInput)}</td><td style="text-align:left;color:${x.dup?'#677385':x.errs.length?'#c0392b':'#1e8e5a'};font-size:12px">${x.dup?esc(x.dup):x.errs.length?x.errs.map(esc).join('<br>'):'✓ OK'}</td></tr>`).join('')}</table></div>
+  ${bad.length?'<p class="hint">Rows with errors are not imported. Fix them in the file and upload again — rows already imported will be skipped.</p>':''}`;
+  const b=$('#impbtn'); b.disabled=!ok.length; b.textContent=ok.length?`Import ${ok.length} member${ok.length>1?'s':''}`:'Import';
+}
+function doImport(){
+  const ok=(_up||[]).filter(x=>!x.errs.length&&!x.dup); if(!ok.length) return;
+  const now=Date.now();
+  ok.forEach((x,i)=>{ const r={...x.r}, up=r.uplineInput; delete r.uplineInput;
+    S.leaders.push({id:uid(),...r,uplineId:null,uplineUnder:'L',uplineText:up,statusHistory:[{t:now+i,status:r.memberStatus}],createdAt:now+i,updatedAt:now+i,source:'Mass upload'}); });
+  relink(); logAct(`Mass upload: imported ${ok.length} member(s)`, myHub()); save(); closeModal(); render();
+  toast(`${ok.length} member${ok.length>1?'s':''} imported`);
+}
+/* ---------- Activity log with date range ---------- */
+function logView(){
+  if(!state.lFrom){ const d=new Date(); d.setDate(d.getDate()-30); state.lFrom=toLocalInput(d).slice(0,10); state.lTo=todayStr(); }
+  const L=logRows();
+  return `<div class="card"><h3>Activity Log</h3>
+  <div class="row noprint"><label class="grow" style="min-width:150px"><span class="hint">From</span><input type="date" id="lgf" value="${esc(state.lFrom)}"></label><label class="grow" style="min-width:150px"><span class="hint">To</span><input type="date" id="lgt" value="${esc(state.lTo)}"></label></div>
+  <div class="row noprint" style="margin:8px 0">${[['7','Last 7 days'],['30','Last 30 days'],['month','This month'],['all','All']].map(([k,v])=>`<button class="btn sm ${state.lPreset===k?'':'ghost'}" data-lp="${k}">${v}</button>`).join('')}</div>
+  <div class="row noprint"><input type="text" class="grow" id="lgq" placeholder="Search activity or person…" value="${esc(state.lq||'')}"><button class="btn sm ghost" data-act="logcsv">Export CSV</button></div>
+  <div id="logbody">${logTable(L)}</div></div>`;
+}
+function logRows(){ const f=new Date(state.lFrom+'T00:00').getTime(), t=new Date(state.lTo+'T23:59:59').getTime(), q=norm(state.lq);
+  return S.log.filter(x=>x.t>=f&&x.t<=t&&(canAllHubs()||!x.hub||x.hub===me.hub)&&(!q||norm(x.a+' '+x.who).includes(q))); }
+function logTable(L){ return `<p class="hint">${L.length} entr${L.length===1?'y':'ies'}</p>`+(L.length?`<div class="tw"><table class="log">${L.map(x=>`<tr><td style="white-space:nowrap">${new Date(x.t).toLocaleString()}</td><td>${esc(x.who)}</td><td>${esc(x.a)}</td>${canAllHubs()?`<td class="hint">${esc(x.hub||'')}</td>`:''}</tr>`).join('')}</table></div>`:'<div class="hint">No activity in this date range.</div>'); }
+
+/* ---------- Maintenance ---------- */
+function maintView(){
+  const subs=[['lists','Choice Lists'],['admins','Administrators'],['settings','Settings & Appearance'],['data','Backup & Log']];
+  let body='';
+  if(state.sub==='lists') body=Object.keys(LISTS).filter(k=>!LISTS[k].superOnly||me.super).map(listCard).join('');
+  else if(state.sub==='admins') body=adminsView();
+  else if(state.sub==='settings') body=settingsView();
+  else body=dataView();
+  return `<div class="subtabs">${subs.map(([k,v])=>`<button data-sub="${k}" class="${state.sub===k?'on':''}">${v}</button>`).join('')}</div>${body}`;
+}
+function usage(key,item){ if(key==='meetingType') return S.att.sessions.filter(x=>x.type===item).length; const f=LISTS[key].field; return S.leaders.filter(l=>LISTS[key].multi?(l[f]||[]).includes(item)||(key==='ministry'&&(l.spouseMinistry||[]).includes(item)):l[f]===item).length; }
+function listCard(key){
+  const c=S.choices[key], n=c.items.length;
+  return `<div class="card"><h3>${LISTS[key].label}</h3>
+  ${key==='hub'?'<p class="hint">Satellites. Each member belongs to one hub; administrators can be limited to one hub. Only the Super User sees this list.</p>':key==='meetingType'?'<p class="hint">Choices for the Attendance → New Session form.</p>':`<label class="sw"><input type="checkbox" data-other="${key}" ${c.allowOther?'checked':''}> Show "Other:" free-text option on the form</label>`}
+  ${c.items.map((it,i)=>`<div class="citem"><div class="t">${esc(it)} <span class="u">· used by ${usage(key,it)}</span></div>
+    <button class="ib" data-mv="${key}|${i}|-1" ${i===0?'disabled':''} title="Move up">▲</button><button class="ib" data-mv="${key}|${i}|1" ${i===n-1?'disabled':''} title="Move down">▼</button>
+    <button class="ib" data-ced="${key}|${i}" title="Edit">✎</button><button class="ib" data-cdel="${key}|${i}" title="Delete">🗑</button></div>`).join('')||'<div class="hint">No choices yet.</div>'}
+  <div class="row" style="margin-top:10px"><input type="text" class="grow" id="new_${key}" placeholder="New ${LISTS[key].label.toLowerCase()} choice"><button class="btn sm" data-cadd="${key}">Add</button></div></div>`;
+}
+function renameChoice(key,i,nv){
+  const c=S.choices[key], old=c.items[i]; nv=nv.trim();
+  if(!nv) return toast('Name cannot be empty');
+  if(nv!==old && c.items.some(x=>x.toLowerCase()===nv.toLowerCase())) return toast('That choice already exists');
+  c.items[i]=nv; const f=LISTS[key].field;
+  if(key==='meetingType') S.att.sessions.forEach(x=>{ if(x.type===old) x.type=nv; });
+  else   S.leaders.forEach(l=>{ if(LISTS[key].multi) l[f]=(l[f]||[]).map(s=>s===old?nv:s); else if(l[f]===old) l[f]=nv; if(key==='ministry') l.spouseMinistry=(l.spouseMinistry||[]).map(s=>s===old?nv:s); });
+  if(key==='hub') S.admins.forEach(a=>{ if(a.hub===old) a.hub=nv; });
+  logAct(`${LISTS[key].label}: renamed "${old}" to "${nv}"`); save(); closeModal(); render(); toast('Updated');
+}
+function adminsView(){
+  if(FB_MODE) return `<div class="card"><h3>Administrators</h3><p class="hint">People sign in with their email and password (the same account works for DG Menu).</p>${S.admins.map(a=>`<div class="citem"><div class="t"><b>${esc(a.name)}</b> <span class="u">· ${esc(a.email||a.id)}</span> ${a.super?'<span class="badge dl">Super Admin</span>':''}<span class="badge">${a.super||!a.hub?'All hubs':esc(a.hub)}</span> ${a.id===me.id?'<span class="badge">You</span>':''}</div>
+    ${me.super?`<button class="ib" data-aed="${esc(a.id)}" title="Edit">✎</button>`:''}${me.super&&a.id!==me.id?`<button class="ib" data-adel="${esc(a.id)}" title="Remove">🗑</button>`:''}</div>`).join('')}
+    ${me.super?'<button class="btn sm pmk" style="margin-top:10px" data-act="addadmin">+ Add Administrator</button>':''}
+    <p style="margin-top:12px"><button class="btn sm ghost" data-act="mypw">Send me a password reset email</button></p></div>`;
+  return `<div class="card"><h3>Administrators</h3>${S.admins.map(a=>`<div class="citem"><div class="t"><b>${esc(a.name)}</b> <span class="u">· ${esc(a.username)}</span> ${a.super?'<span class="badge dl">Super User</span>':''}<span class="badge">${a.super||!a.hub?'All hubs':esc(a.hub)}</span> ${a.id===me.id?'<span class="badge">You</span>':''}</div>
+  ${(me.super||a.id===me.id)?`<button class="ib" data-aed="${a.id}" title="Edit">✎</button>`:''}${me.super&&!a.super?`<button class="ib" data-adel="${a.id}" title="Delete">🗑</button>`:''}</div>`).join('')}
+  ${me.super?'<button class="btn sm pmk" style="margin-top:10px" data-act="addadmin">+ Add Administrator</button>':'<p class="hint">Only the Super User can add or remove administrators. You can change your own PIN.</p>'}</div>`;
+}
+function adminForm(a){
+  if(FB_MODE){ openModal(`<h3 style="margin-top:0;color:var(--ind)">${a?'Edit':'Add'} Administrator</h3><form id="aform" data-id="${a?esc(a.id):''}">
+    <label class="f">Full name</label><input type="text" name="n" value="${esc(a?a.name:'')}">
+    <label class="f">Email</label><input type="email" name="e" value="${esc(a?(a.email||a.id):'')}" ${a?'disabled':''} autocapitalize="off">
+    ${a?'':'<label class="f">Temporary password <span class="hint">(at least 6 characters — leave blank if they already have a DG Menu account)</span></label><input type="text" name="pw" autocomplete="off">'}
+    <label class="f">Role</label><select name="r" ${a&&a.id===me.id?'disabled':''}><option ${!a||a.role!=='Super Admin'?'selected':''}>Administrator</option><option ${a&&a.role==='Super Admin'?'selected':''}>Super Admin</option></select>
+    <label class="f">Hub access <span class="hint">(Administrators only)</span></label><select name="h"><option value="">All hubs</option>${S.choices.hub.items.map(h=>`<option ${a&&a.hub===h?'selected':''}>${esc(h)}</option>`).join('')}</select>
+    <p class="hint">A hub administrator only sees members, Dgroups, reports and attendance of that hub.</p>
+    <div class="errs" style="margin-top:10px"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:12px"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn">Save</button></div></form>`); return; }
+  openModal(`<h3 style="margin-top:0;color:var(--ind)">${a?'Edit':'Add'} Administrator</h3><form id="aform" data-id="${a?a.id:''}">
+  <label class="f">Full name</label><input type="text" name="n" value="${esc(a?a.name:'')}">
+  <label class="f">Username</label><input type="text" name="u" value="${esc(a?a.username:'')}" autocapitalize="off">
+  <label class="f">PIN <span class="hint">(4–8 digits${a?', leave blank to keep current':''})</span></label><input type="password" name="p" inputmode="numeric">
+  ${a&&a.super?'':`<label class="f">Hub access</label><select name="h" ${me.super?'':'disabled'}><option value="">All hubs</option>${S.choices.hub.items.map(h=>`<option ${a&&a.hub===h?'selected':''}>${esc(h)}</option>`).join('')}</select><p class="hint">A hub administrator only sees members, Dgroups, reports and attendance of that hub.</p>`}
+  <div class="errs" style="margin-top:10px"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:12px"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn">Save</button></div></form>`);
+}
+function dataView(){
+  const sample=S.leaders.filter(l=>l.sample).length;
+  return `<div class="card"><h3>Backup &amp; Restore</h3><p class="hint">${FB_MODE?'Data is saved online and shared by all administrators. A backup is a copy you keep. <b>Restore</b> adds the backup\u2019s members and attendance to the online data (and replaces the choice lists) — use it once to move data from the local (offline) version of this app.':'Data is saved in this browser on this device. Download a backup regularly and restore it on another device if needed.'}</p>
+  ${(FB_MODE?me.super:canAllHubs())?`<div class="row"><button class="btn" data-act="backup">Download Backup (JSON)</button><label class="btn ghost" style="display:inline-block">Restore Backup<input type="file" id="restore" accept=".json,application/json" hidden></label><button class="btn ghost" data-act="csv">Export Members CSV</button></div>
+  ${sample?`<p style="margin-top:12px"><button class="btn sm red" data-act="clearsample">Remove ${sample} sample record(s)</button></p>`:''}`:'<p class="hint">Backup and restore cover all hubs, so only the Super User or an all-hubs administrator can use them.</p><button class="btn ghost" data-act="csv">Export Members CSV</button>'}</div>
+  ${logView()}`;
+}
+function exportCSV(){
+  const rows=[['Hub','Generation','Member Status','Multiplier','Name','Registered','Ministry','Civil Status','Spouse','Spouse is DLeader',"Spouse's Ministry",'Children','Contact Number','Email','Messenger','Dgroup Name','Dgroup Type','Meeting Setup','Schedule','Time','Flexible Time','Downline Members (declared)','Dgroup Leader (Upline)','Registered Direct Downlines']];
+  const seen=new Set();
+  const walk=l=>{ if(seen.has(l.id)) return; seen.add(l.id); rows.push([l.hub,genLabel(gen(l)),l.memberStatus,isMult(l)?'Yes':'',l.name,new Date(l.createdAt).toLocaleString(),(l.ministry||[]).join('; '),l.status,l.spouse,l.spouseLeader?'Yes':'No',(l.spouseMinistry||[]).join('; '),(l.children||[]).join('; '),l.contact,l.email,l.messenger,l.dgroupName,l.dgroupType,l.meetingSetup,(l.schedule||[]).join('; '),fmtTime(l.time),l.timeFlexible?'Yes':'No',l.downlineCount,uplineName(l),kidsV(l.id).length]); kidsV(l.id).forEach(walk); };
+  V().filter(isRootV).sort(nameSort).forEach(walk);
+  V().forEach(walk);
+  const csv=rows.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\r\n');
+  download('Dgroup_Members_'+(myHub()||'All_Hubs').replace(/\s+/g,'_')+'_'+new Date().toISOString().slice(0,10)+'.csv','﻿'+csv,'text/csv');
+}
+
+/* ================= EVENTS ================= */
+document.addEventListener('click',e=>{
+  const el=e.target.closest('button,[data-view],[data-tab],[data-vup],[data-opendg],a'); if(!el) return;
+  const d=el.dataset;
+  if(e.target.id==='modal'){ closeModal(); return; }
+  if(d.tab){ const go=()=>{ state.dirty=false; state.tab=d.tab; state.form=null; state.dg=null; if(d.tab==='register') state.done=false; closeModal(); render(); };
+    if(state.dirty && $('#lform')){ confirmBox('You have unsaved changes on this form. Leave without saving?', go, 'Discard changes'); return; }
+    go(); return; }
+  if(d.vup!==undefined && !d.view){ e.preventDefault(); vupModal(d.vup); return; }
+  if(d.view && !d.edit){ e.preventDefault(); detail(d.view); return; }
+  if(d.attsub){ state.attSub=d.attsub; render(); return; }
+  if(d.opendg){ state.dg=d.opendg; render(); return; }
+  if(d.gotodg){ e.preventDefault(); state.attSub='list'; state.dg=d.gotodg; render(); return; }
+  if(d.editmtg){ const m=S.att.meetings.find(x=>x.id===d.editmtg); mtgForm(byId(m.dgId),m); return; }
+  if(d.delmtg){ const m=S.att.meetings.find(x=>x.id===d.delmtg); confirmBox(`Delete the meeting on <b>${esc(fmtD(m.date))}</b>?`,()=>{ S.att.meetings=S.att.meetings.filter(x=>x.id!==m.id); logAct('Deleted meeting: '+(byId(m.dgId)||{}).dgroupName+' '+m.date); save(); closeModal(); render(); toast('Deleted'); }); return; }
+  if(d.rp){ const r=presetDates(d.rp); state.rFrom=r.from.slice(0,10); state.rTo=r.to.slice(0,10); state.rPreset=d.rp; render(); return; }
+  if(d.edit){ closeModal(); state.dirty=false; state.tab='leaders'; state.form={mode:'edit',id:d.edit}; render(); return; }
+  if(d.adddown){ closeModal(); state.dirty=false; state.tab='leaders'; state.form={mode:'add',preset:d.adddown+'|L'}; render(); return; }
+  if(d.treefrom){ closeModal(); state.tab='tree'; state.treeRoot=d.treefrom; render(); return; }
+  if(d.del){ delLeader(d.del); return; }
+  if(d.theme){ if(!me||!me.super) return; settingsGet().theme=d.theme; logAct('Changed theme to '+(THEMES.find(t=>t[0]===d.theme)||[])[1],''); save(); render(); toast('Theme applied'); return; }
+  if(d.lp){ const t=todayStr(), d0=new Date(); let f; if(d.lp==='7'||d.lp==='30'){ d0.setDate(d0.getDate()-(+d.lp)); f=toLocalInput(d0).slice(0,10); } else if(d.lp==='month') f=t.slice(0,8)+'01'; else f=S.log.length?toLocalInput(S.log[S.log.length-1].t).slice(0,10):t; state.lFrom=f; state.lTo=t; state.lPreset=d.lp; render(); return; }
+  if(d.gp){ presetRange(d.gp); $('#app').innerHTML=dashView(); return; }
+  if(d.chup){ const l=byId(d.chup); promptBox('Dgroup Leader (Upline) of '+l.name, uplineName(l), v=>changeUpline(l.id,v)); const i=$('#pval'); i.setAttribute('list','uplist2'); i.insertAdjacentHTML('afterend',`<datalist id="uplist2">${nameOptions(l.hub)}</datalist><p class="hint">Type the upline's full name. Leave empty to make ${esc(l.name)} a top-level upline.</p>`); return; }
+  if(d.tog){ state.collapsed.has(d.tog)?state.collapsed.delete(d.tog):state.collapsed.add(d.tog); $('#treebody').innerHTML=treeBody(); return; }
+  if(d.mode){ state.treeMode=d.mode; render(); return; }
+  if(d.sub){ state.sub=d.sub; render(); return; }
+  if(d.mv){ const [k,i,dir]=d.mv.split('|'); const a=S.choices[k].items, j=+i+ +dir; [a[i],a[j]]=[a[j],a[i]]; save(); render(); return; }
+  if(d.ced){ const [k,i]=d.ced.split('|'); promptBox('Edit '+LISTS[k].label+' choice', S.choices[k].items[i], v=>renameChoice(k,+i,v)); return; }
+  if(d.cdel){ const [k,i]=d.cdel.split('|'), it=S.choices[k].items[i], u=usage(k,it);
+    confirmBox(`Delete choice <b>${esc(it)}</b> from ${LISTS[k].label}?${u?`<br><br>${u} leader record(s) use it. They will keep the value, but it will no longer appear as a choice.`:''}`,()=>{ S.choices[k].items.splice(+i,1); logAct(`${LISTS[k].label}: deleted "${it}"`); save(); closeModal(); render(); toast('Deleted'); }); return; }
+  if(d.cadd){ const k=d.cadd, inp=$('#new_'+k), v=inp.value.trim(); if(!v) return;
+    if(S.choices[k].items.some(x=>x.toLowerCase()===v.toLowerCase())) return toast('Already exists');
+    S.choices[k].items.push(v); logAct(`${LISTS[k].label}: added "${v}"`); save(); render(); toast('Added'); return; }
+  if(d.aed){ adminForm(S.admins.find(a=>a.id===d.aed)); return; }
+  if(d.adel && FB_MODE){ const a=S.admins.find(x=>x.id===d.adel); confirmBox(`Remove <b>${esc(a.name)}</b> as administrator of this registry? (Their sign-in account stays, so DG Menu is not affected.)`,()=>{ window.FB.deleteDoc(window.FB.doc(window.FB.db,'rgUsers',a.id)).then(async()=>{ logAct('Removed administrator: '+a.name,''); save().catch(()=>{}); await fbLoadAdmins(); closeModal(); render(); }).catch(e=>toast('Could not remove: '+(e.code||e.message))); },'Remove'); return; }
+  if(d.adel){ const a=S.admins.find(x=>x.id===d.adel); confirmBox(`Remove administrator <b>${esc(a.name)}</b>?`,()=>{ S.admins=S.admins.filter(x=>x.id!==a.id); logAct('Removed administrator: '+a.name); save(); closeModal(); render(); }); return; }
+  switch(d.act){
+    case 'close': closeModal(); break;
+    case 'vquick': vupQuickSave(); break;
+    case 'fbforgot': { e.preventDefault(); const em=(document.querySelector('#loginForm [name=u]')||{}).value||''; if(!em.trim()){ $('#lerr').textContent='Type your email above first, then tap Forgot password.'; break; }
+      window.FB.sendPasswordResetEmail(window.FB.auth,em.trim()).then(()=>toast('Password reset email sent to '+em.trim())).catch(e=>toast('Could not send reset email: '+(e.code||e.message))); break; }
+    case 'forgot': e.preventDefault(); _cb=null; openModal(`<h3 style="margin-top:0;color:var(--ind)">Reset Super User login</h3>
+      <p>This resets the <b>Super User</b> login <b>on this device</b> back to the default:</p><p style="font-size:18px;text-align:center">Username <b>admin</b> · PIN <b>1234</b></p>
+      <p class="hint">Members, family tree, attendance and other administrators are not changed.</p>
+      <label class="f">Type RESET to confirm</label><input type="text" id="rsconf" autocapitalize="characters">
+      <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn ghost" data-act="close">Cancel</button><button class="btn red" data-act="doreset">Reset login</button></div>`); break;
+    case 'doreset': {
+      if(($('#rsconf').value||'').trim().toUpperCase()!=='RESET'){ toast('Type RESET to confirm'); break; }
+      let su=S.admins.find(a=>a.super);
+      S.admins.forEach(a=>{ if(a!==su && a.username.toLowerCase()==='admin') a.username='admin_'+a.id.slice(-4); });
+      if(su) Object.assign(su,{username:'admin',pin:'1234'}); else S.admins.unshift(su={id:uid(),name:'Super User',username:'admin',pin:'1234',super:true});
+      logAct('Super User login reset to default'); save(); closeModal(); render(); toast('Reset done — log in with admin / 1234'); break; }
+    case 'vfull': { const n=($('#vq_name')||{}).value||_vup; closeModal(); state.dirty=false; state.tab='leaders'; state.form={mode:'add',presetName:n}; render(); break; }
+    case 'newmtg': mtgForm(byId(state.dg),null); break;
+    case 'backdg': state.dg=null; render(); break;
+    case 'attcsv': attCSV(); break;
+    case 'mypw': window.FB.sendPasswordResetEmail(window.FB.auth,me.email).then(()=>toast('Reset email sent to '+me.email)).catch(e=>toast(e.code||e.message)); break;
+    case 'savehome': if(FB_MODE&&!me.super){ toast('Only the Super Admin can change this'); break; } S.settings.homeUrl=$('#homeUrl').value.trim()||'/'; logAct('Set Main Menu link: '+S.settings.homeUrl); save(); render(); toast('Saved'); break;
+    case 'cbyes': _cb&&_cb(); break;
+    case 'pok': _cb&&_cb($('#pval').value); break;
+    case 'logout': if(FB_MODE){ logAct('Signed out'); save().catch(()=>{}); state.tab='register'; window.FB.signOut(window.FB.auth); break; }
+    state.hubView=''; me=null; sessionStorage.removeItem(KEY+'_me'); state.tab='register'; render(); break;
+    case 'add': state.dirty=false; state.form={mode:'add'}; render(); break;
+    case 'cancelform': state.dirty=false; state.form=null; render(); break;
+    case 'addkid': $('#kids').insertAdjacentHTML('beforeend',kidRow('')); $('#kids').lastElementChild.querySelector('input').focus(); break;
+    case 'rmkid': el.closest('.kid').remove(); break;
+    case 'again': state.done=false; render(); break;
+    case 'csv': exportCSV(); break;
+    case 'dashcsv': dashCSV(); break;
+    case 'upload': uploadModal(); break;
+    case 'savetitle': { if(!me.super) break; const st=settingsGet(), t=$('#setTitle').value.trim(); if(!t){ toast('Title cannot be empty'); break; } st.title=t; st.subtitle=$('#setSub').value.trim(); logAct('Changed app title to "'+t+'"',''); save(); render(); toast('Title saved'); break; }
+    case 'resettitle': { if(!me.super) break; const st=settingsGet(); st.title='CCF Dgroup Registry'; st.subtitle='Dgroup Upline & Downline Family Tree'; save(); render(); toast('Title reset'); break; }
+    case 'bnsave': bannerEdit(b=>{ b.dark=+$('#bndark').value; b.height=$('#bnh').value; b.pos=$('#bnpos').value; if($('#bncolor').dataset.touched) b.color=$('#bncolor').value; b.tag=$('#bntag').value.trim(); }); logAct('Updated header banner ('+(myHub()||'All hubs')+')'); save(); render(); toast('Banner saved'); break;
+    case 'bnremove': bannerEdit(b=>{ delete b.img; }); logAct('Removed header banner image ('+(myHub()||'All hubs')+')'); save(); render(); break;
+    case 'bnreset': confirmBox('Reset the header banner for '+esc(myHub()||'All hubs')+' (image, color and message)?',()=>{ const st=settingsGet(); delete st.banners[bannerKey()]; logAct('Reset header banner ('+(myHub()||'All hubs')+')'); save(); closeModal(); render(); toast('Banner reset'); },'Reset'); break;
+    case 'tpl': downloadTemplate(); break;
+    case 'doimport': doImport(); break;
+    case 'logcsv': { const L=logRows(); download('Activity_Log_'+state.lFrom+'_to_'+state.lTo+'.csv','\ufeff'+[['Date/Time','Who','Activity','Hub'],...L.map(x=>[new Date(x.t).toLocaleString(),x.who,x.a,x.hub||''])].map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\r\n'),'text/csv'); break; }
+    case 'dashxlsx': dashExcel(); break;
+    case 'dashppt': dashPPT(); break;
+    case 'expand': state.collapsed.clear(); $('#treebody').innerHTML=treeBody(); break;
+    case 'collapse': V().forEach(l=>{ if(kidsV(l.id).length) state.collapsed.add(l.id); }); topNodes().forEach(n=>{ if(n.virtual) state.collapsed.add(n.id); }); (state.treeRoot?[state.treeRoot]:topNodes().map(l=>l.id)).forEach(id=>state.collapsed.delete(id)); $('#treebody').innerHTML=treeBody(); break;
+    case 'print': window.print(); break;
+    case 'addadmin': adminForm(null); break;
+    case 'backup': if(!canAllHubs()) break; download('Dgroup_Leaders_Backup_'+new Date().toISOString().slice(0,10)+'.json', JSON.stringify(S,null,1),'application/json'); logAct('Downloaded backup'); save(); break;
+    case 'clearsample': confirmBox('Remove all sample records (Timothy Mandapat, Emmanuel Pedro, Dember Canotab, Jane Doe)? Their downlines will keep the upline name as not yet registered.',()=>{ const ids=new Set(S.leaders.filter(l=>l.sample).map(l=>l.id)); S.leaders.forEach(l=>{ if(ids.has(l.uplineId)&&!ids.has(l.id)){ l.uplineText=uplineName(l); l.uplineId=null; } }); S.leaders=S.leaders.filter(l=>!ids.has(l.id)); logAct('Removed sample data'); save(); closeModal(); render(); },'Remove'); break;
+  }
+});
+document.getElementById('modal').addEventListener('click',e=>{ if(e.target.id==='modal') closeModal(); });
+
+document.addEventListener('submit',e=>{
+  e.preventDefault(); const f=e.target;
+  if(f.id==='lform') submitForm(f);
+  else if(f.id==='mform') saveMtg(f);
+  else if(f.id==='loginForm' && FB_MODE){
+    const em=f.u.value.trim(), pw=f.p.value; if(!em||!pw){ $('#lerr').textContent='Enter your email and password.'; return; }
+    $('#lerr').textContent=''; f.querySelector('button').disabled=true;
+    window.FB.signInWithEmailAndPassword(window.FB.auth,em,pw).catch(e=>{ f.querySelector('button').disabled=false; $('#lerr').textContent=/invalid|wrong|not-found|credential/i.test(e.code||'')?'Wrong email or password.':'Sign-in failed: '+(e.code||e.message); });
+  }
+  else if(f.id==='loginForm'){
+    const u=f.u.value.trim().toLowerCase(), p=f.p.value.trim(), a=S.admins.find(x=>x.username.toLowerCase()===u && x.pin===p);
+    if(!a){ $('#lerr').textContent='Wrong username or PIN.'; return; }
+    me=a; sessionStorage.setItem(KEY+'_me',a.id); logAct('Logged in'); save(); render();
+  } else if(f.id==='aform' && FB_MODE){
+    const F=window.FB, id=f.dataset.id, n=f.n.value.trim(), em=(id||f.e.value.trim()).toLowerCase(), pw=f.pw?f.pw.value:'', role=f.r.disabled?'Super Admin':f.r.value, hub=role==='Super Admin'?'':f.h.value, box=f.querySelector('.errs'), err=[];
+    if(!n) err.push('Name is required.'); if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) err.push('A valid email is required.');
+    if(!id && S.admins.some(a=>a.id===em)) err.push('This email is already an administrator.');
+    if(pw && pw.length<6) err.push('Temporary password must be at least 6 characters.');
+    if(err.length){ box.innerHTML=err.join('<br>'); return; }
+    const btn=f.querySelector('button:not([type=button])'); btn.disabled=true; box.textContent='';
+    (async()=>{ let note='';
+      if(!id && pw){ const r=await fbCreateAccount(em,pw); note=r==='exists'?' (existing account — they use their current password)':' (new account created)'; }
+      await F.setDoc(F.doc(F.db,'rgUsers',em),{name:n,email:em,role,hub,updatedAt:Date.now()},{merge:true});
+      logAct((id?'Edited':'Added')+' administrator: '+n+' ('+(hub||'All hubs')+', '+role+')',''); await save().catch(()=>{});
+      await fbLoadAdmins(); closeModal(); render(); toast('Saved'+note);
+    })().catch(e=>{ btn.disabled=false; box.textContent='Could not save: '+(/INVALID_EMAIL|WEAK_PASSWORD/.test(e.message)?e.message.replace(/_/g,' ').toLowerCase():(e.code||e.message)); if(!id&&!pw) box.textContent+=' — if this person has no account yet, enter a temporary password.'; });
+  } else if(f.id==='aform'){
+    const id=f.dataset.id, n=f.n.value.trim(), u=f.u.value.trim(), p=f.p.value.trim(), box=f.querySelector('.errs'), err=[];
+    if(!n) err.push('Name is required.'); if(!u) err.push('Username is required.');
+    if(S.admins.some(a=>a.id!==id && a.username.toLowerCase()===u.toLowerCase())) err.push('Username already taken.');
+    if((!id||p) && !/^\d{4,8}$/.test(p)) err.push('PIN must be 4–8 digits.');
+    if(err.length){ box.innerHTML=err.join('<br>'); return; }
+    const hsel=f.h&&!f.h.disabled?f.h.value:null;
+    if(id){ const a=S.admins.find(x=>x.id===id); Object.assign(a,{name:n,username:u}); if(p) a.pin=p; if(hsel!==null&&!a.super) a.hub=hsel; logAct('Edited administrator: '+n,''); }
+    else { S.admins.push({id:uid(),name:n,username:u,pin:p,super:false,hub:hsel||''}); logAct('Added administrator: '+n+(hsel?' ('+hsel+')':''),''); }
+    save(); closeModal(); render(); toast('Saved');
+  }
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.closest && t.closest('#lform')) state.dirty=true;
+  if(t.id==='lq'){ state.q=t.value; $('#list').innerHTML=listHTML(); }
+  else if(t.id==='bncolor'){ t.dataset.touched='1'; }
+  else if(t.id==='bndark'){ $('#bndv').textContent=t.value+'%'; }
+  else if(t.id==='lgq'){ state.lq=t.value; $('#logbody').innerHTML=logTable(logRows()); }
+  else if(t.id==='dq'){ state.dq=t.value; $('#dglist').innerHTML=dgListHTML(); }
+  else if(t.closest && t.closest('#mform') && t.type==='number') mtot();
+  else if(t.id==='tq'){ state.treeQ=t.value; $('#treebody').innerHTML=treeBody(); }
+  else if(t.classList.contains('other')){ const o=t.closest('.opt'); const r=o&&o.querySelector('input[value="__other"]'); if(r && t.value) r.checked=true; }
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.tagName==='SELECT' && t.nextElementSibling && t.nextElementSibling.classList.contains('other')) t.nextElementSibling.style.display=t.value==='__other'?'block':'none';
+  if(t.closest && t.closest('#lform')) state.dirty=true;
+  if(t.id==='bnfile' && t.files[0]){ loadBannerImage(t.files[0]); t.value=''; }
+  else if(t.id==='upfile' && t.files[0]){ readUpload(t.files[0]); t.value=''; }
+  else if(t.id==='lgf'||t.id==='lgt'){ if(t.value){ state[t.id==='lgf'?'lFrom':'lTo']=t.value; state.lPreset=''; render(); } }
+  else if(t.id==='dt'){ state.dtF=t.value; $('#dglist').innerHTML=dgListHTML(); }
+  else if(t.id==='rnet'){ state.rNet=t.value; render(); }
+  else if(t.id==='rf'||t.id==='rt'){ if(t.value){ state[t.id==='rf'?'rFrom':'rTo']=t.value; state.rPreset=''; render(); } }
+  else if(t.id==='rty'){ state.rType=t.value; render(); }
+  else if(t.id==='rso'){ state.rSort=t.value; render(); }
+  else if(t.id==='hubsel'){ state.hubView=t.value; state.dashRoot=''; state.treeRoot=''; state.dg=null; state.rNet=''; state.form=null; render(); }
+  else if(t.name==='hub' && t.form && t.form.id==='lform'){ $('#uplist').innerHTML=nameOptions(t.value); }
+  else if(t.id==='gf'||t.id==='gt'){ if(t.value){ state[t.id==='gf'?'gFrom':'gTo']=t.value; state.gPreset=''; $('#app').innerHTML=dashView(); } }
+  else if(t.name==='memberStatus'){ const L=isLeader(t.value==='__other'?(t.form.querySelector('.other[data-for=memberStatus]')||{}).value:t.value); $('#dgBox').style.display=L?'block':'none'; $('#multBox').style.display=L?'block':'none'; $('#upreq').style.display=L?'none':'inline'; }
+  else if(t.id==='dr'){ state.dashRoot=t.value; $('#app').innerHTML=dashView(); }
+  else if(t.id==='lm'){ state.minF=t.value; $('#list').innerHTML=listHTML(); }
+  else if(t.id==='ls'){ state.statusF=t.value; $('#list').innerHTML=listHTML(); }
+  else if(t.name==='status' && t.form && t.form.id==='lform'){ const f=t.form; const v=t.value==='__other'?(f.querySelector('.other[data-for=status]')||{}).value:t.value; $('#spouseBox').style.display=isMarried(v)?'block':'none'; }
+  else if(t.id==='lt'){ state.typeF=t.value; $('#list').innerHTML=listHTML(); }
+  else if(t.id==='troot'){ state.treeRoot=t.value; $('#treebody').innerHTML=treeBody(); }
+  else if(t.dataset && t.dataset.other){ S.choices[t.dataset.other].allowOther=t.checked; save(); toast('Saved'); }
+  else if(t.id==='restore' && t.files[0]){
+    const rd=new FileReader(); rd.onload=()=>{ try{ const d=JSON.parse(rd.result); if(!d.choices||!Array.isArray(d.leaders)||!Array.isArray(d.admins)) throw new Error('Not a valid backup file');
+      if(FB_MODE){ if(!me.super) return toast('Only the Super Admin can restore');
+        return confirmBox(`Restore backup with <b>${d.leaders.length}</b> member record(s) and <b>${((d.att||{}).meetings||[]).length}</b> meeting(s)?<br><br>Records in the backup are <b>added to the online database</b> (same records are updated). Online records that are not in the backup are kept. The backup's choice lists replace the online ones. Administrators and passwords are not changed.`,()=>{ const m=migrate(d); const mg=(cur,inc)=>{ const by=new Map(cur.map(x=>[x.id,x])); inc.forEach(x=>by.set(x.id,x)); return [...by.values()]; }; S.leaders=mg(S.leaders,m.leaders.map(migrateMember)); S.att.meetings=mg(S.att.meetings,(m.att&&m.att.meetings)||[]); S.choices=m.choices; if(m.settings){ const st=settingsGet(); ['theme','title','subtitle','homeUrl'].forEach(k=>{ if(m.settings[k]) st[k]=m.settings[k]; }); if(m.settings.banners) st.banners=m.settings.banners; } relink(); logAct('Restored backup into the online database ('+S.leaders.length+' members)',''); toast('Uploading…'); save().then(()=>{ closeModal(); render(); toast('Backup restored online'); }).catch(()=>{ closeModal(); render(); }); },'Restore'); }
+      confirmBox(`Restore backup with ${d.leaders.length} leader record(s)? This replaces all current data on this device.`,()=>{ S=migrate(d); S.log=S.log||[]; me=S.admins.find(a=>a.id===(me&&me.id))||null; if(!me) sessionStorage.removeItem(KEY+'_me'); logAct('Restored backup'); save(); closeModal(); render(); toast('Backup restored'); },'Restore');
+    }catch(err){ toast('Restore failed: '+err.message); } }; rd.readAsText(t.files[0]); t.value='';
+  }
+});
+document.addEventListener('keydown',e=>{ if(e.key==='Enter' && e.target.id==='pval' && !e.target.getAttribute('list')) _cb&&_cb(e.target.value); if(e.key==='Enter' && e.target.id && e.target.id.startsWith('new_')){ e.preventDefault(); document.querySelector(`[data-cadd="${e.target.id.slice(4)}"]`).click(); } });
+
+if(FB_MODE){ $('#app').innerHTML='<div class="empty">Connecting…</div>'; if(window.FB_READY) fbStart(); else window.addEventListener('fb-ready',fbStart,{once:true}); }
+else { relink(); save(); render(); }
+</script>
+</body>
+</html>
