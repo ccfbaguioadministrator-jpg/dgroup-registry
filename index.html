@@ -471,7 +471,7 @@ function formView(rec, ctx){
     <input type="text" name="name" value="${esc(r.name)}">
     <label class="f">Name of Dgroup Leader (Upline) <span class="req" id="upreq" style="display:${lead?'none':'inline'}">*</span><br>
       <span class="hint">Your own Dgroup Leader — the person one step above you in the family tree. Type the full name; pick from the suggestions if it appears.${lead?'':''}</span></label>
-    <input type="text" name="upline" list="uplist" value="${esc(upText)}" autocomplete="off" placeholder="e.g. Jane Muriel Canotab">
+    <input type="text" name="upline" list="uplist" value="${esc(upText)}" autocomplete="off" placeholder="e.g. Emmanuel Pedro">
     <datalist id="uplist">${nameOptions(fixedHub||r.hub)}</datalist>
     <label class="f">Civil Status <span class="req">*</span></label>
     ${choiceSelect('civilStatus','status',r.status)}
